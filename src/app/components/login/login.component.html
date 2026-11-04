@@ -1,19 +1,252 @@
-<div>
-    <div>
-        <img src="assets\images\PizzeriaLogo.png" alt="PizzeriaLogo">
-    </div>
-    <div>
-       <div>
-            <button>Login</button>
-            <button>Sign Up</button>
-       </div>
+<div class="auth-wrapper min-vh-100 d-flex align-items-center justify-content-center py-4 py-lg-5">
+  <div class="container auth-container">
+    
+    <!-- UNIFIED MASTER CARD -->
+    <div class="unified-auth-card mx-auto">
+      <div class="row g-0 align-items-stretch">
+        
+        <!-- LEFT PANEL: Brand, Navigation & Highlights (Generous width for content) -->
+        <div class="col-12 col-md-6 col-lg-6 brand-panel p-4 p-md-5 d-flex flex-column justify-content-between">
+          <div>
+            <div class="logo-wrapper mb-3">
+              <img src="assets/images/PizzeriaLogo.png" alt="Pizzeria" class="brand-logo img-fluid">
+            </div>
+            
+            <h1 class="welcome-title">Welcome To Pizzeria !</h1>
+            <p class="welcome-subtitle">Fresh Pizza, Fast Delivery, Endless Happiness 🍕</p>
 
-       <div>
-            <form action="">
-                <input type="text" placeholder="Username">
-                <input type="password" placeholder="Password">
-                <button>Login</button>
+            <!-- Toggle Buttons -->
+            <div class="tab-btn-group d-inline-flex gap-2 my-2">
+              <button 
+                type="button" 
+                class="nav-toggle-btn" 
+                [class.active]="isLoginTab" 
+                (click)="toggleTab(true)">
+                Login
+              </button>
+              <button 
+                type="button" 
+                class="nav-toggle-btn" 
+                [class.active]="!isLoginTab" 
+                (click)="toggleTab(false)">
+                Sign Up
+              </button>
+            </div>
+          </div>
+
+          <!-- Features list matching project highlights -->
+          <div class="features-list d-none d-md-flex flex-column gap-3 mt-4 pt-3 text-muted">
+            <div class="feature-item d-flex align-items-center gap-3">
+              <div class="feature-icon text-success">
+                <i class="bi bi-basket2-fill fs-5"></i>
+              </div>
+              <div>
+                <strong class="text-dark d-block">Ingredients</strong>
+                <span class="small text-muted">Ruthless about goodness, fresh from the farm</span>
+              </div>
+            </div>
+
+            <div class="feature-item d-flex align-items-center gap-3">
+              <div class="feature-icon text-danger">
+                <i class="bi bi-person-heart fs-5"></i>
+              </div>
+              <div>
+                <strong class="text-dark d-block">Our Chefs</strong>
+                <span class="small text-muted">Creating culinary magic with skill & passion</span>
+              </div>
+            </div>
+
+            <div class="feature-item d-flex align-items-center gap-3">
+              <div class="feature-icon text-warning">
+                <i class="bi bi-stopwatch-fill fs-5"></i>
+              </div>
+              <div>
+                <strong class="text-dark d-block">45 min delivery</strong>
+                <span class="small text-muted">Hot, fresh pizza delivered right on time</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: Connected Form with controlled width -->
+        <div class="col-12 col-md-6 col-lg-6 form-panel p-4 p-md-5 d-flex flex-column justify-content-center">
+          <div class="form-content-wrap mx-auto">
+            
+            <div class="form-header mb-4">
+              <h2 class="form-card-title mb-1">{{ isLoginTab ? 'Login to Pizzeria' : 'Create an Account' }}</h2>
+              <p class="form-card-subtitle text-muted small mb-0">
+                {{ isLoginTab ? 'Enter your details to access your account' : 'Sign up to start ordering fresh pizzas' }}
+              </p>
+            </div>
+
+            <!-- Alert / Feedback Messages -->
+            <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show text-start py-2 px-3 small form-alert mb-3" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <span>{{ errorMessage }}</span>
+            </div>
+
+            <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show text-start py-2 px-3 small form-alert mb-3" role="alert">
+              <i class="bi bi-check-circle-fill me-2"></i>
+              <span>{{ successMessage }}</span>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <form *ngIf="isLoginTab" (ngSubmit)="login()" novalidate>
+              <div class="mb-3">
+                <label for="loginEmail" class="form-label small fw-semibold text-secondary">Email or Username</label>
+                <div class="input-group custom-input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-envelope"></i>
+                  </span>
+                  <input 
+                    type="text" 
+                    id="loginEmail"
+                    name="loginEmail" 
+                    [(ngModel)]="loginData.email" 
+                    class="form-control" 
+                    placeholder="Enter your email or username" 
+                    required>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="loginPassword" class="form-label small fw-semibold text-secondary">Password</label>
+                <div class="input-group custom-input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-lock"></i>
+                  </span>
+                  <input 
+                    type="password" 
+                    id="loginPassword"
+                    name="loginPassword" 
+                    [(ngModel)]="loginData.password" 
+                    class="form-control" 
+                    placeholder="Enter your password" 
+                    required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-dark w-100 py-2 mt-2 submit-btn">
+                Login
+              </button>
+
+              <div class="text-center mt-3">
+                <span class="text-muted small">Don't have an account? </span>
+                <a href="javascript:void(0)" (click)="toggleTab(false)" class="switch-link small fw-bold">Sign Up</a>
+              </div>
             </form>
-       </div>
+
+            <!-- SIGN UP FORM -->
+            <form *ngIf="!isLoginTab" (ngSubmit)="signUp()" novalidate>
+              <!-- Name & Phone Side by Side -->
+              <div class="row g-2">
+                <div class="col-12 col-sm-6 mb-2">
+                  <label for="regName" class="form-label small fw-semibold text-secondary mb-1">Full Name</label>
+                  <div class="input-group custom-input-group">
+                    <span class="input-group-text">
+                      <i class="bi bi-person"></i>
+                    </span>
+                    <input 
+                      type="text" 
+                      id="regName"
+                      name="name" 
+                      [(ngModel)]="User.name" 
+                      class="form-control" 
+                      placeholder="Full name" 
+                      required>
+                  </div>
+                </div>
+
+                <div class="col-12 col-sm-6 mb-2">
+                  <label for="regPhone" class="form-label small fw-semibold text-secondary mb-1">Phone Number</label>
+                  <div class="input-group custom-input-group">
+                    <span class="input-group-text">
+                      <i class="bi bi-telephone"></i>
+                    </span>
+                    <input 
+                      type="tel" 
+                      id="regPhone"
+                      name="phone" 
+                      [(ngModel)]="User.phone" 
+                      class="form-control" 
+                      placeholder="10-digit number" 
+                      maxlength="10"
+                      pattern="[0-9]{10}"
+                      required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Email Address -->
+              <div class="mb-2">
+                <label for="regEmail" class="form-label small fw-semibold text-secondary mb-1">Email Address</label>
+                <div class="input-group custom-input-group">
+                  <span class="input-group-text">
+                    <i class="bi bi-envelope"></i>
+                  </span>
+                  <input 
+                    type="email" 
+                    id="regEmail"
+                    name="email" 
+                    [(ngModel)]="User.email" 
+                    class="form-control" 
+                    placeholder="name@example.com" 
+                    required>
+                </div>
+              </div>
+
+              <!-- Password & Confirm Password Side by Side -->
+              <div class="row g-2">
+                <div class="col-12 col-sm-6 mb-2">
+                  <label for="regPassword" class="form-label small fw-semibold text-secondary mb-1">Password</label>
+                  <div class="input-group custom-input-group">
+                    <span class="input-group-text">
+                      <i class="bi bi-lock"></i>
+                    </span>
+                    <input 
+                      type="password" 
+                      id="regPassword"
+                      name="password" 
+                      [(ngModel)]="User.password" 
+                      class="form-control" 
+                      placeholder="Min 6 chars" 
+                      required>
+                  </div>
+                </div>
+
+                <div class="col-12 col-sm-6 mb-2">
+                  <label for="regConfirmPassword" class="form-label small fw-semibold text-secondary mb-1">Confirm Password</label>
+                  <div class="input-group custom-input-group">
+                    <span class="input-group-text">
+                      <i class="bi bi-shield-lock"></i>
+                    </span>
+                    <input 
+                      type="password" 
+                      id="regConfirmPassword"
+                      name="confirmPassword" 
+                      [(ngModel)]="confirmPassword" 
+                      class="form-control" 
+                      placeholder="Re-enter password" 
+                      required>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-dark w-100 py-2 mt-3 submit-btn">
+                Create Account
+              </button>
+
+              <div class="text-center mt-3">
+                <span class="text-muted small">Already have an account? </span>
+                <a href="javascript:void(0)" (click)="toggleTab(true)" class="switch-link small fw-bold">Login</a>
+              </div>
+            </form>
+
+          </div>
+        </div>
+
+      </div>
     </div>
+
+  </div>
 </div>

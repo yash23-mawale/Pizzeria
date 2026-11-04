@@ -1,0 +1,180 @@
+.auth-wrapper {
+  background-color: #ffffff;
+  min-height: 100vh;
+}
+
+.auth-container {
+  max-width: 1020px;
+}
+
+/* Master Unified Card enclosing both sides */
+.unified-auth-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e9ecef;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  animation: fadeIn 0.3s ease;
+}
+
+/* Left Brand Panel - Wider, breathing space */
+.brand-panel {
+  background-color: #f8f9fa;
+  border-right: 1px solid #e9ecef;
+}
+
+.brand-logo {
+  max-width: 155px;
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.07));
+  transition: transform 0.2s ease;
+}
+
+.brand-logo:hover {
+  transform: scale(1.03);
+}
+
+.welcome-title {
+  font-family: Georgia, 'Playfair Display', serif;
+  font-size: 2.15rem;
+  font-weight: 700;
+  color: #111;
+  margin-bottom: 6px;
+  letter-spacing: -0.5px;
+}
+
+.welcome-subtitle {
+  font-size: 0.98rem;
+  color: #555;
+  margin-bottom: 18px;
+}
+
+.tab-btn-group {
+  display: inline-flex;
+  gap: 10px;
+}
+
+.nav-toggle-btn {
+  background: transparent;
+  color: #000;
+  border: 1.5px solid #000;
+  border-radius: 6px;
+  padding: 7px 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-toggle-btn:hover {
+  background: #f2f2f2;
+}
+
+.nav-toggle-btn.active {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.features-list {
+  border-top: 1px dashed #ded7cc;
+}
+
+.feature-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+  flex-shrink: 0;
+}
+
+.feature-item strong {
+  font-size: 0.92rem;
+}
+
+.feature-item span {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+/* Right Form Panel - Form width strictly controlled */
+.form-panel {
+  background: #ffffff;
+}
+
+.form-content-wrap {
+  width: 100%;
+  max-width: 380px;
+}
+
+.form-card-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.form-alert {
+  border-radius: 6px;
+  animation: fadeIn 0.3s ease;
+}
+
+.custom-input-group {
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.custom-input-group .input-group-text {
+  background: #f8f9fa;
+  border: 1px solid #ced4da;
+  border-right: none;
+  color: #6c757d;
+  padding: 8px 12px;
+}
+
+.custom-input-group .form-control {
+  border: 1px solid #ced4da;
+  border-left: none;
+  padding: 8px 12px;
+  font-size: 0.92rem;
+}
+
+.custom-input-group:focus-within {
+  box-shadow: 0 0 0 0.2rem rgba(0, 0, 0, 0.08);
+}
+
+.custom-input-group:focus-within .input-group-text,
+.custom-input-group:focus-within .form-control {
+  border-color: #000;
+}
+
+.submit-btn {
+  background: #000;
+  border: none;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.submit-btn:hover {
+  background: #262626;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+}
+
+.switch-link {
+  color: #000;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
