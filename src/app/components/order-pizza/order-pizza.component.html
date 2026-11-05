@@ -1,0 +1,82 @@
+<app-navbar></app-navbar>
+
+<div class="order-pizza-page bg-light min-vh-100 py-4">
+  <div class="container">
+
+    <!-- Toast / Alert notification when added to cart -->
+    <div *ngIf="alertMessage" 
+         class="alert alert-dismissible fade show text-center py-2 px-4 shadow-sm position-fixed top-0 start-50 translate-middle-x mt-5 z-3" 
+         [ngClass]="alertType === 'warning' ? 'alert-warning' : 'alert-success'"
+         role="alert">
+      <i class="bi me-2" [ngClass]="alertType === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'"></i>
+      <strong>{{ alertMessage }}</strong>
+    </div>
+
+    <!-- Pizza Cards Grid (Matches Document UI) -->
+    <div class="row g-4 mb-5">
+      <div class="col-12 col-lg-6" *ngFor="let pizza of pizzas">
+        <div class="card pizza-card h-100 border p-3 bg-white">
+          <div class="row g-2 align-items-center">
+            
+            <!-- Left & Middle: Info, Veg/Nonveg, Price, Details -->
+            <div class="col-8 d-flex flex-column justify-content-between h-100 pe-2">
+              <div>
+                <!-- Title & Veg/Nonveg Tag -->
+                <div class="d-flex align-items-start justify-content-between mb-1">
+                  <h5 class="pizza-title fw-bold mb-0 text-dark">{{ pizza.name }}</h5>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <!-- Veg / NonVeg Symbol -->
+                  <span class="diet-icon" [ngClass]="pizza.type === 'veg' ? 'veg' : 'nonveg'" [title]="pizza.type">
+                    <span class="dot"></span>
+                  </span>
+                  <span class="pizza-price fw-bold text-dark">₹{{ pizza.price }}.00</span>
+                </div>
+
+                <!-- Description -->
+                <p class="pizza-desc text-secondary small mb-2">
+                  {{ pizza.description }}
+                </p>
+
+                <!-- Ingredients -->
+                <div class="extra-info small text-muted mb-1">
+                  <span class="fw-semibold text-dark">Ingredients : </span>
+                  <span>{{ pizza.ingredients.join(', ') }}</span>
+                </div>
+
+                <!-- Toppings -->
+                <div class="extra-info small text-muted">
+                  <span class="fw-semibold text-dark">Toppings : </span>
+                  <span>{{ pizza.topping.join(', ') }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Pizza Image & Add to Cart Button -->
+            <div class="col-4 text-center d-flex flex-column align-items-center justify-content-center">
+              <div class="pizza-img-wrap mb-2">
+                <img [src]="pizza.image" [alt]="pizza.name" (error)="onImageError($event)" class="pizza-img img-fluid rounded">
+              </div>
+              <button 
+                class="btn btn-warning add-cart-btn fw-bold w-100 py-1.5 text-dark" 
+                [disabled]="isPizzaInCart(pizza.id)"
+                (click)="addToCart(pizza)">
+                <i *ngIf="isPizzaInCart(pizza.id)" class="bi bi-check2 me-1"></i>
+                {{ isPizzaInCart(pizza.id) ? 'Added' : 'Add to Cart' }}
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer text-center py-4 border-top bg-white">
+    <p class="mb-0 text-warning small fw-semibold">Copyrights &copy; 2017 Pizzeria . All rights reserved</p>
+  </footer>
+</div>
+

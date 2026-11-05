@@ -1,0 +1,44 @@
+.content-container {
+  max-width: 900px;
+}
+
+.section-title {
+  font-family: Georgia, 'Playfair Display', serif;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.story-text {
+  font-size: 0.95rem;
+  line-height: 1.65;
+  text-align: justify;
+}
+
+.feature-row {
+  padding-top: 15px;
+  padding-bottom: 15px;
+}
+
+.feature-img {
+  max-width: 100%;
+  max-height: 270px;
+  object-fit: cover;
+}
+
+.feature-title {
+  font-family: Georgia, 'Playfair Display', serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.feature-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.footer {
+  background-color: #ffffff;
+}
+

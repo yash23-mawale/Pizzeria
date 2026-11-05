@@ -116,13 +116,21 @@
                     <i class="bi bi-lock"></i>
                   </span>
                   <input 
-                    type="password" 
+                    [type]="showLoginPassword ? 'text' : 'password'" 
                     id="loginPassword"
                     name="loginPassword" 
                     [(ngModel)]="loginData.password" 
-                    class="form-control" 
+                    class="form-control border-end-0" 
                     placeholder="Enter your password" 
                     required>
+                  <button 
+                    type="button" 
+                    class="btn bg-white border border-start-0 text-muted px-2.5" 
+                    (click)="showLoginPassword = !showLoginPassword"
+                    tabindex="-1"
+                    title="Toggle password visibility">
+                    <i class="bi" [ngClass]="showLoginPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
+                  </button>
                 </div>
               </div>
 
@@ -204,13 +212,21 @@
                       <i class="bi bi-lock"></i>
                     </span>
                     <input 
-                      type="password" 
+                      [type]="showSignupPassword ? 'text' : 'password'" 
                       id="regPassword"
                       name="password" 
                       [(ngModel)]="User.password" 
-                      class="form-control" 
+                      class="form-control border-end-0" 
                       placeholder="Min 6 chars" 
                       required>
+                    <button 
+                      type="button" 
+                      class="btn bg-white border border-start-0 text-muted px-2" 
+                      (click)="showSignupPassword = !showSignupPassword"
+                      tabindex="-1"
+                      title="Toggle password visibility">
+                      <i class="bi" [ngClass]="showSignupPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
+                    </button>
                   </div>
                 </div>
 
@@ -221,13 +237,21 @@
                       <i class="bi bi-shield-lock"></i>
                     </span>
                     <input 
-                      type="password" 
+                      [type]="showSignupConfirmPassword ? 'text' : 'password'" 
                       id="regConfirmPassword"
                       name="confirmPassword" 
                       [(ngModel)]="confirmPassword" 
-                      class="form-control" 
+                      class="form-control border-end-0" 
                       placeholder="Re-enter password" 
                       required>
+                    <button 
+                      type="button" 
+                      class="btn bg-white border border-start-0 text-muted px-2" 
+                      (click)="showSignupConfirmPassword = !showSignupConfirmPassword"
+                      tabindex="-1"
+                      title="Toggle password visibility">
+                      <i class="bi" [ngClass]="showSignupConfirmPassword ? 'bi-eye-slash-fill' : 'bi-eye-fill'"></i>
+                    </button>
                   </div>
                 </div>
               </div>

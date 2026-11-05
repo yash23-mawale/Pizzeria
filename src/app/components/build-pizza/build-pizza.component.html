@@ -1,0 +1,93 @@
+<app-navbar></app-navbar>
+
+<div class="build-pizza-page bg-light min-vh-100 py-4">
+  <div class="container build-container">
+
+    <!-- Toast / Alert notification -->
+    <div *ngIf="alertMessage" class="alert alert-success alert-dismissible fade show text-center py-2 px-4 shadow-sm position-fixed top-0 start-50 translate-middle-x mt-5 z-3" role="alert">
+      <i class="bi bi-check-circle-fill me-2"></i>
+      <strong>{{ alertMessage }}</strong>
+    </div>
+
+    <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show text-center py-2 px-4 shadow-sm position-fixed top-0 start-50 translate-middle-x mt-5 z-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>
+      <strong>{{ errorMessage }}</strong>
+    </div>
+
+    <!-- Header & Intro -->
+    <div class="text-center mb-4">
+      <p class="text-secondary small mx-auto mb-0" style="max-width: 850px;">
+        Pizzeria now gives you options to build your own pizza. Customize your pizza by choosing ingredients from the list given below.
+      </p>
+    </div>
+
+    <!-- Ingredients Table Card -->
+    <div class="card shadow-sm border-0 rounded-3 mb-4 overflow-hidden">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 text-center">
+          <thead class="table-dark">
+            <tr>
+              <th scope="col" style="width: 80px;">Image</th>
+              <th scope="col" class="text-start">Ingredient</th>
+              <th scope="col">Price</th>
+              <th scope="col" style="width: 100px;">Add</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of ingredients" 
+                [class.table-warning]="item.selected" 
+                class="ingredient-row"
+                (click)="onIngredientToggle(item)">
+              <td>
+                <img [src]="item.image" [alt]="item.tname" (error)="onImageError($event)" class="ingredient-img rounded">
+              </td>
+              <td class="text-start fw-semibold text-dark">
+                {{ item.tname }}
+              </td>
+              <td class="fw-bold text-dark">
+                ₹{{ item.price }}.00
+              </td>
+              <td (click)="$event.stopPropagation()">
+                <div class="form-check d-flex justify-content-center">
+                  <input 
+                    class="form-check-input select-checkbox" 
+                    type="checkbox" 
+                    [checked]="item.selected" 
+                    (change)="onIngredientToggle(item)"
+                    id="chk-{{item.id}}">
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Dynamic Pricing Card & Action Button -->
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white mb-5">
+      <div class="row align-items-center g-3">
+        <div class="col-12 col-md-7">
+          <h5 class="fw-bold text-dark mb-1">Total Cost: ₹{{ totalPrice }}.00</h5>
+          <p class="text-muted small mb-0" *ngIf="getSelectedIngredients().length > 0">
+            {{ getSelectedIngredients().length }} Ingredients selected (₹{{ totalPrice }}.00)
+          </p>
+          <p class="text-muted small mb-0" *ngIf="getSelectedIngredients().length === 0">
+            No ingredients selected
+          </p>
+        </div>
+        <div class="col-12 col-md-5 text-md-end">
+          <button class="btn btn-warning build-btn fw-bold px-4 py-2" (click)="buildPizza()">
+            <i class="bi bi-plus-circle me-1"></i> Build Ur Pizza
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer text-center py-4 border-top bg-white">
+    <p class="mb-0 text-warning small fw-semibold">Copyrights &copy; 2017 Pizzeria . All rights reserved</p>
+  </footer>
+</div>
+

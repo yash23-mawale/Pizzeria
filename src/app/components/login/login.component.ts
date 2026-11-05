@@ -31,6 +31,11 @@ export class LoginComponent {
   errorMessage: string = '';
   successMessage: string = '';
 
+  // Password visibility toggles
+  showLoginPassword = false;
+  showSignupPassword = false;
+  showSignupConfirmPassword = false;
+
   constructor(
     private loginService: LoginService,
     private router: Router
@@ -41,6 +46,9 @@ export class LoginComponent {
     this.errorMessage = '';
     this.successMessage = '';
     this.confirmPassword = '';
+    this.showLoginPassword = false;
+    this.showSignupPassword = false;
+    this.showSignupConfirmPassword = false;
   }
 
   login(): void {

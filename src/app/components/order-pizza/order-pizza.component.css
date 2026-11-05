@@ -1,0 +1,104 @@
+.pizza-card {
+  border-radius: 8px;
+  border-color: #e0e0e0 !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pizza-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.pizza-title {
+  font-size: 1.15rem;
+}
+
+/* Veg / Non-Veg Standard Food Symbol */
+.diet-icon {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.diet-icon.veg {
+  border-color: #28a745;
+}
+
+.diet-icon.veg .dot {
+  width: 8px;
+  height: 8px;
+  background-color: #28a745;
+  border-radius: 50%;
+}
+
+.diet-icon.nonveg {
+  border-color: #dc3545;
+}
+
+.diet-icon.nonveg .dot {
+  width: 8px;
+  height: 8px;
+  background-color: #dc3545;
+  border-radius: 50%;
+}
+
+.pizza-price {
+  font-size: 1.1rem;
+}
+
+.pizza-desc {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.extra-info {
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.pizza-img-wrap {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.pizza-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.add-cart-btn {
+  background-color: #ffa500;
+  border-color: #ffa500;
+  color: #000000 !important;
+  font-size: 0.88rem;
+  border-radius: 4px;
+  font-weight: 700;
+  transition: all 0.2s ease;
+}
+
+.add-cart-btn:hover:not(:disabled) {
+  background-color: #e69500;
+  border-color: #e69500;
+  color: #000000 !important;
+  transform: translateY(-1px);
+}
+
+.add-cart-btn:disabled {
+  background-color: #e9ecef;
+  border-color: #dee2e6;
+  color: #6c757d !important;
+  cursor: not-allowed;
+  transform: none;
+}
+

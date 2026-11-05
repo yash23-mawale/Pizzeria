@@ -23,7 +23,7 @@ export class LoginService {
     } else {
       // Default demo user so testing works immediately
       this.users = [
-        { name: 'Demo User', email: 'demo@pizzeria.com', phone: '9876543210', password: 'password123' }
+        { name: 'Yash Mawale', email: 'yashmawale190@gmail.com', phone: '9999999999', password: 'password123' }
       ];
       localStorage.setItem('users', JSON.stringify(this.users));
     }
@@ -60,7 +60,64 @@ export class LoginService {
 
   getCurrentUser(): User | null {
     const user = localStorage.getItem('currentUser');
-    return user ? JSON.parse(user) : null;
+    if (user) {
+      try {
+        return JSON.parse(user);
+      } catch {
+        return null;
+      }
+    }
+    // Fallback to first user in list if currentUser not set
+    if (this.users.length > 0) {
+      return this.users[0];
+    }
+    return null;
+  }
+
+  updateProfile(name: string, phone: string): { success: boolean; message: string } {
+    this.loadUsers();
+    const current = this.getCurrentUser();
+    if (!current) {
+      return { success: false, message: 'User not logged in.' };
+    }
+
+    current.name = name.trim();
+    current.phone = phone.trim();
+
+    // Update in users list
+    const index = this.users.findIndex(u => u.email.toLowerCase() === current.email.toLowerCase());
+    if (index > -1) {
+      this.users[index] = { ...this.users[index], name: current.name, phone: current.phone };
+      localStorage.setItem('users', JSON.stringify(this.users));
+    }
+
+    localStorage.setItem('currentUser', JSON.stringify(current));
+    return { success: true, message: 'Profile updated successfully!' };
+  }
+
+  updatePassword(currentPass: string, newPass: string): { success: boolean; message: string } {
+    this.loadUsers();
+    const current = this.getCurrentUser();
+    if (!current) {
+      return { success: false, message: 'User not logged in.' };
+    }
+
+    // Verify current password
+    if (current.password !== currentPass) {
+      return { success: false, message: 'Current password is incorrect!' };
+    }
+
+    // Update password
+    current.password = newPass;
+
+    const index = this.users.findIndex(u => u.email.toLowerCase() === current.email.toLowerCase());
+    if (index > -1) {
+      this.users[index].password = newPass;
+      localStorage.setItem('users', JSON.stringify(this.users));
+    }
+
+    localStorage.setItem('currentUser', JSON.stringify(current));
+    return { success: true, message: 'Password changed successfully!' };
   }
 
   logout() {

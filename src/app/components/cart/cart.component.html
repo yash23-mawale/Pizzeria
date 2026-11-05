@@ -1,0 +1,180 @@
+<app-navbar></app-navbar>
+
+<div class="cart-page bg-light min-vh-100 py-4 py-md-5">
+  <div class="container cart-container">
+
+    <!-- Payment Success Alert -->
+    <div *ngIf="paymentSuccess" class="alert alert-success alert-dismissible fade show text-center p-4 shadow-sm mb-4 rounded-3" role="alert">
+      <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+      <h4 class="alert-heading fw-bold">Order Placed Successfully!</h4>
+      <p class="mb-0 text-secondary">
+        Thank you for your order! Your hot & fresh pizza will arrive at your doorstep in <strong>45 minutes</strong>. 🍕🎉
+      </p>
+    </div>
+
+    <!-- Empty Cart State -->
+    <div *ngIf="cartItems.length === 0 && !paymentSuccess" class="card shadow-sm border-0 text-center p-5 rounded-3 bg-white">
+      <div class="empty-cart-icon mb-3">
+        <i class="bi bi-cart-x text-muted" style="font-size: 4rem;"></i>
+      </div>
+      <h3 class="fw-bold text-dark">Your cart is empty</h3>
+      <p class="text-secondary small mb-4">Looks like you haven't added any delicious pizzas yet!</p>
+      <div class="d-flex justify-content-center gap-3">
+        <a routerLink="/order-pizza" class="btn btn-warning fw-bold px-4 py-2">
+          <i class="bi bi-pizza me-1"></i> Order Pizza
+        </a>
+        <a routerLink="/build-pizza" class="btn btn-dark fw-bold px-4 py-2">
+          <i class="bi bi-tools me-1"></i> Build Ur Pizza
+        </a>
+      </div>
+    </div>
+
+    <!-- Active Cart Layout (Matches Document Image) -->
+    <div class="row g-4 align-items-start" *ngIf="cartItems.length > 0">
+      
+      <!-- LEFT CARD: My Cart -->
+      <div class="col-12 col-lg-7">
+        <div class="card shadow-sm border-0 rounded-3 overflow-hidden bg-white">
+          <div class="card-header bg-light py-3 border-bottom">
+            <h4 class="mb-0 fw-bold text-dark">My Cart</h4>
+          </div>
+
+          <div class="card-body p-3 p-md-4">
+            <!-- Empty pizza state if only ingredients in cart -->
+            <div *ngIf="getPizzaItems().length === 0" class="text-center py-4 text-muted">
+              <i class="bi bi-cart-x fs-1 text-secondary mb-2 d-block"></i>
+              <p class="mb-2 fw-semibold">No pizzas in cart yet.</p>
+              <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5">Order Pizza</a>
+            </div>
+
+            <!-- Items List -->
+            <div *ngFor="let item of getPizzaItems(); let last = last" [class.border-bottom]="!last" class="py-3">
+              <div class="row align-items-center g-2">
+                
+                <!-- Thumb & Diet Tag -->
+                <div class="col-2 col-sm-2 text-center">
+                  <img [src]="item.image" [alt]="item.name" (error)="onImageError($event)" class="cart-item-img img-fluid rounded">
+                </div>
+
+                <!-- Veg / NonVeg Tag -->
+                <div class="col-1 text-center">
+                  <span class="diet-icon" [ngClass]="item.type === 'veg' ? 'veg' : (item.type === 'nonveg' ? 'nonveg' : 'custom')" [title]="item.type">
+                    <span class="dot"></span>
+                  </span>
+                </div>
+
+                <!-- Name & Unit Price -->
+                <div class="col-4 col-sm-4">
+                  <h6 class="mb-0 fw-bold text-dark item-name">{{ item.name }}</h6>
+                  <span class="text-muted small">₹{{ item.price }}</span>
+                </div>
+
+                <!-- Quantity Modifier -->
+                <div class="col-3 col-sm-3 text-center">
+                  <div class="btn-group qty-group" role="group">
+                    <button type="button" class="btn btn-sm btn-secondary qty-btn" (click)="decrement(item)">-</button>
+                    <span class="qty-display px-2 py-1 fw-bold text-dark bg-light">{{ item.quantity }}</span>
+                    <button type="button" class="btn btn-sm btn-secondary qty-btn" (click)="increment(item)">+</button>
+                  </div>
+                </div>
+
+                <!-- Total Item Price & Delete -->
+                <div class="col-2 col-sm-2 d-flex align-items-center justify-content-end gap-2">
+                  <span class="fw-bold text-dark item-total">₹{{ (item.price * item.quantity).toFixed(2) }}</span>
+                  <button type="button" class="btn btn-link text-danger p-0 border-0" (click)="removeItem(item.id)" title="Remove item">
+                    <i class="bi bi-trash fs-5"></i>
+                  </button>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Sub Total -->
+            <div class="border-top pt-3 mt-3 text-end">
+              <h5 class="fw-bold text-dark mb-0">
+                Sub Total : ₹{{ getPizzaSubTotal().toFixed(2) }}
+              </h5>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT CARD: The total amount of -->
+      <div class="col-12 col-lg-5">
+        <div class="card shadow-sm border-0 rounded-3 overflow-hidden bg-white mb-3">
+          <div class="card-header bg-light py-3 border-bottom">
+            <h5 class="mb-0 fw-bold text-dark">The total amount of</h5>
+          </div>
+
+          <div class="card-body p-4">
+            <!-- Pizza Total -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-dark fw-medium">Pizza</span>
+              <span class="fw-bold text-dark">₹{{ getPizzaSubTotal().toFixed(2) }}</span>
+            </div>
+
+            <!-- Ingredients Total with Toggle -->
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-center cursor-pointer" (click)="toggleIngredients()">
+                <span class="text-dark fw-medium">
+                  Ingredients 
+                  <i class="bi" [ngClass]="showIngredientsDropdown ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+                </span>
+                <span class="fw-bold text-dark">₹{{ getIngredientsSubTotal().toFixed(2) }}</span>
+              </div>
+
+              <!-- Dropdown items if customized -->
+              <div *ngIf="showIngredientsDropdown" class="ingredients-list bg-light p-2 mt-2 rounded small text-secondary">
+                <div *ngIf="getIngredientItems().length === 0" class="text-muted fst-italic">
+                  No custom ingredients in cart.
+                </div>
+                <div *ngFor="let item of getIngredientItems()" class="py-2 border-bottom d-flex justify-content-between align-items-center">
+                  <span class="text-truncate me-2 fw-medium text-dark" style="max-width: 120px;" [title]="item.name">{{ item.name }}</span>
+                  <div class="d-flex align-items-center gap-2">
+                    <!-- + - Quantity Modifier for Ingredients -->
+                    <div class="btn-group btn-group-sm qty-group" role="group">
+                      <button type="button" class="btn btn-sm btn-secondary qty-btn px-2 py-0" style="font-size: 0.8rem; line-height: 1.4;" (click)="decrement(item)">-</button>
+                      <span class="qty-display px-2 py-0 fw-bold text-dark bg-light" style="min-width: 26px; text-align: center; line-height: 1.4; font-size: 0.85rem;">{{ item.quantity }}</span>
+                      <button type="button" class="btn btn-sm btn-secondary qty-btn px-2 py-0" style="font-size: 0.8rem; line-height: 1.4;" (click)="increment(item)">+</button>
+                    </div>
+                    <span class="fw-bold text-dark small" style="min-width: 60px; text-align: right;">₹{{ (item.price * item.quantity).toFixed(2) }}</span>
+                    <button type="button" class="btn btn-link text-danger p-0 border-0 ms-1" (click)="removeItem(item.id)" title="Remove ingredient">
+                      <i class="bi bi-x-circle fs-6"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Total Divider -->
+            <hr class="my-3">
+
+            <!-- Total -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h5 class="mb-0 fw-bold text-dark">Total :</h5>
+              <h4 class="mb-0 fw-bold text-dark">₹{{ getTotal().toFixed(2) }}</h4>
+            </div>
+
+            <!-- Actions: Pay & Clear -->
+            <div class="d-flex gap-2">
+              <button class="btn btn-warning flex-grow-1 fw-bold py-2 pay-btn" (click)="pay()">
+                Pay
+              </button>
+              <button class="btn btn-dark fw-bold px-4 py-2" (click)="clearCart()">
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer text-center py-4 border-top bg-white mt-5">
+    <p class="mb-0 text-warning small fw-semibold">Copyrights &copy; 2017 Pizzeria . All rights reserved</p>
+  </footer>
+</div>
+
