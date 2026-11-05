@@ -30,6 +30,38 @@
   border-color: #ffa500;
 }
 
+.diet-icon {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.diet-icon.veg {
+  border-color: #28a745;
+}
+
+.diet-icon.veg .dot {
+  width: 8px;
+  height: 8px;
+  background-color: #28a745;
+  border-radius: 50%;
+}
+
+.diet-icon.nonveg {
+  border-color: #dc3545;
+}
+
+.diet-icon.nonveg .dot {
+  width: 8px;
+  height: 8px;
+  background-color: #dc3545;
+  border-radius: 50%;
+}
+
 .build-btn {
   background-color: #ffa500;
   border-color: #ffa500;
@@ -39,9 +71,17 @@
   transition: all 0.2s ease;
 }
 
-.build-btn:hover {
+.build-btn:hover:not(:disabled) {
   background-color: #e69500;
   border-color: #e69500;
   transform: translateY(-1px);
+}
+
+.build-btn:disabled {
+  background-color: #e9ecef;
+  border-color: #dee2e6;
+  color: #6c757d !important;
+  cursor: not-allowed;
+  transform: none;
 }
 

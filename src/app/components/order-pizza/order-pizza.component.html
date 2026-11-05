@@ -53,18 +53,28 @@
               </div>
             </div>
 
-            <!-- Right: Pizza Image & Add to Cart Button -->
+            <!-- Right: Pizza Image, Add to Cart & Customize Buttons -->
             <div class="col-4 text-center d-flex flex-column align-items-center justify-content-center">
               <div class="pizza-img-wrap mb-2">
                 <img [src]="pizza.image" [alt]="pizza.name" (error)="onImageError($event)" class="pizza-img img-fluid rounded">
               </div>
-              <button 
-                class="btn btn-warning add-cart-btn fw-bold w-100 py-1.5 text-dark" 
-                [disabled]="isPizzaInCart(pizza.id)"
-                (click)="addToCart(pizza)">
-                <i *ngIf="isPizzaInCart(pizza.id)" class="bi bi-check2 me-1"></i>
-                {{ isPizzaInCart(pizza.id) ? 'Added' : 'Add to Cart' }}
-              </button>
+              <div class="w-100 d-flex flex-column gap-1">
+                <button 
+                  class="btn btn-warning add-cart-btn fw-bold w-100 py-1 text-dark" 
+                  [disabled]="isPizzaInCart(pizza.id)"
+                  (click)="addToCart(pizza)">
+                  <i *ngIf="isPizzaInCart(pizza.id)" class="bi bi-check2 me-1"></i>
+                  {{ isPizzaInCart(pizza.id) ? 'Added' : 'Add to Cart' }}
+                </button>
+                <button 
+                  type="button" 
+                  class="btn btn-outline-dark btn-sm fw-semibold w-100 py-1" 
+                  style="font-size: 0.8rem;"
+                  (click)="customizePizza(pizza)"
+                  title="Customize pizza ingredients">
+                  <i class="bi bi-sliders me-1"></i> Customize
+                </button>
+              </div>
             </div>
 
           </div>

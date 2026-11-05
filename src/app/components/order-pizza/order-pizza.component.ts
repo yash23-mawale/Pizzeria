@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { Pizza } from '../../models/pizza';
 import { CartItem } from '../../models/cart-item';
 import { PizzaService } from '../../services/pizza.service';
@@ -18,7 +19,8 @@ export class OrderPizzaComponent implements OnInit {
 
   constructor(
     private pizzaService: PizzaService,
-    private cartService: CartService
+    private cartService: CartService,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -33,6 +35,11 @@ export class OrderPizzaComponent implements OnInit {
 
   isPizzaInCart(pizzaId: string | number): boolean {
     return this.cartItems.some(item => item.id === pizzaId);
+  }
+
+  customizePizza(pizza: Pizza): void {
+    this.cartService.setCustomizingPizza(pizza);
+    this.router.navigate(['/build-pizza']);
   }
 
   addToCart(pizza: Pizza): void {

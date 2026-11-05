@@ -14,6 +14,39 @@
       <strong>{{ errorMessage }}</strong>
     </div>
 
+    <!-- Selected Pizza Info (Visible only when a pizza is chosen) -->
+    <div *ngIf="selectedPizza" class="card shadow-sm border-0 rounded-3 p-3 mb-4 bg-white">
+      <div class="row align-items-center g-3">
+        <div class="col-auto text-center">
+          <img [src]="selectedPizza.image" [alt]="selectedPizza.name" (error)="onImageError($event)" class="rounded shadow-sm" style="width: 75px; height: 75px; object-fit: cover;">
+        </div>
+        <div class="col">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="diet-icon" [ngClass]="selectedPizza.type === 'veg' ? 'veg' : 'nonveg'">
+              <span class="dot"></span>
+            </span>
+            <h5 class="fw-bold mb-0 text-dark">{{ selectedPizza.name }}</h5>
+            <span class="badge bg-warning text-dark fw-bold ms-1" style="font-size: 0.75rem;">Customizing</span>
+          </div>
+          <p class="text-secondary small mb-0">
+            Base Pizza Price: <strong class="text-dark">₹{{ selectedPizza.price }}.00</strong>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Default state: when no pizza is selected for customization -->
+    <div *ngIf="!selectedPizza" class="card shadow-sm border-0 rounded-3 p-4 mb-4 bg-white text-center">
+      <i class="bi bi-info-circle text-warning fs-2 mb-2 d-block"></i>
+      <h6 class="fw-bold text-dark mb-1">Please select a pizza for customization</h6>
+      <p class="text-muted small mb-3">Choose a pizza from the Order Pizza page or your Cart to customize its ingredients.</p>
+      <div>
+        <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5 shadow-sm">
+          <i class="bi bi-pizza me-1"></i> Go to Order Pizza
+        </a>
+      </div>
+    </div>
+
     <!-- Header & Intro -->
     <div class="text-center mb-4">
       <p class="text-secondary small mx-auto mb-0" style="max-width: 850px;">
@@ -68,15 +101,15 @@
       <div class="row align-items-center g-3">
         <div class="col-12 col-md-7">
           <h5 class="fw-bold text-dark mb-1">Total Cost: ₹{{ totalPrice }}.00</h5>
-          <p class="text-muted small mb-0" *ngIf="getSelectedIngredients().length > 0">
-            {{ getSelectedIngredients().length }} Ingredients selected (₹{{ totalPrice }}.00)
+          <p class="text-muted small mb-0" *ngIf="selectedPizza">
+            Base Pizza (₹{{ selectedPizza.price }}.00) + {{ getSelectedIngredients().length }} Extra Ingredients (₹{{ ingredientsCost }}.00)
           </p>
-          <p class="text-muted small mb-0" *ngIf="getSelectedIngredients().length === 0">
-            No ingredients selected
+          <p class="text-muted small mb-0" *ngIf="!selectedPizza">
+            Select a pizza first to enable customization
           </p>
         </div>
         <div class="col-12 col-md-5 text-md-end">
-          <button class="btn btn-warning build-btn fw-bold px-4 py-2" (click)="buildPizza()">
+          <button class="btn btn-warning build-btn fw-bold px-4 py-2" [disabled]="!selectedPizza" (click)="buildPizza()">
             <i class="bi bi-plus-circle me-1"></i> Build Ur Pizza
           </button>
         </div>

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { CartItem } from '../../models/cart-item';
 import { CartService } from '../../services/cart.service';
 
@@ -13,7 +14,10 @@ export class CartComponent implements OnInit {
   showIngredientsDropdown: boolean = false;
   paymentSuccess: boolean = false;
 
-  constructor(private cartService: CartService) {}
+  constructor(
+    private cartService: CartService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     this.cartService.cartItems$.subscribe(items => {
@@ -38,12 +42,25 @@ export class CartComponent implements OnInit {
     this.paymentSuccess = false;
   }
 
+  customizeCartPizza(item: CartItem): void {
+    this.cartService.setCustomizingPizza({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+      type: item.type,
+      ingredients: item.ingredients,
+      customIngredients: item.customIngredients || []
+    }, item.id);
+    this.router.navigate(['/build-pizza']);
+  }
+
   getPizzaItems(): CartItem[] {
     return this.cartItems.filter(i => !i.isCustom);
   }
 
-  getIngredientItems(): CartItem[] {
-    return this.cartItems.filter(i => i.isCustom);
+  getAllCustomIngredients(): { tname: string; price: number; pizzaName?: string }[] {
+    return this.cartService.getAllCustomIngredients();
   }
 
   getPizzaSubTotal(): number {
