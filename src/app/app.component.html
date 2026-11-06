@@ -1,1 +1,25 @@
-<router-outlet></router-outlet>
+<div class="app-layout" [class.logged-in-layout]="isLoggedIn">
+  <!-- Top Navigation (Fixed/Sticky at top, shown only when logged in) -->
+  <header *ngIf="isLoggedIn" class="app-header">
+    <app-navbar></app-navbar>
+  </header>
+
+  <!-- Main Scrollable Content Area -->
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- Bottom Footer (Fixed/Sticky at bottom, shown only when logged in) -->
+  <footer *ngIf="isLoggedIn" class="app-footer text-center py-3 border-top bg-white">
+    <p class="mb-0 text-warning small fw-semibold">Copyrights &copy; 2017 Pizzeria . All rights reserved</p>
+  </footer>
+
+  <!-- Global Toast / Alert message placed at the bottom -->
+  <div *ngIf="message$ | async as msg"
+    class="alert fade show text-center py-2 px-4 shadow-lg position-fixed bottom-0 start-50 translate-middle-x mb-5 global-toast"
+    [ngClass]="'alert-' + msg.type" (click)="closeMessage()"
+    style="z-index: 1100; min-width: 250px; max-width: 90vw; border-radius: 8px;" role="alert">
+    <i class="bi me-2" [ngClass]="msg.icon"></i>
+    <strong>{{ msg.text }}</strong>
+  </div>
+</div>

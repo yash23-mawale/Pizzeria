@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { User } from '../models/user';
 
 @Injectable({
@@ -8,8 +9,16 @@ export class LoginService {
 
   users: User[] = [];
 
+  private loggedInSubject = new BehaviorSubject<boolean>(localStorage.getItem('currentUser') !== null);
+  public isLoggedIn$: Observable<boolean> = this.loggedInSubject.asObservable();
+
   constructor() {
     this.loadUsers();
+    this.loggedInSubject.next(localStorage.getItem('currentUser') !== null);
+  }
+
+  isLoggedIn(): boolean {
+    return this.loggedInSubject.value;
   }
 
   loadUsers() {
@@ -53,6 +62,7 @@ export class LoginService {
     );
     if (found) {
       localStorage.setItem('currentUser', JSON.stringify(found));
+      this.loggedInSubject.next(true);
       return found;
     }
     return null;
@@ -122,5 +132,6 @@ export class LoginService {
 
   logout() {
     localStorage.removeItem('currentUser');
+    this.loggedInSubject.next(false);
   }
 }

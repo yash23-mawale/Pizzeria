@@ -102,3 +102,20 @@
   transform: none;
 }
 
+.btn-customize-order {
+  border: 1px solid #212529;
+  background-color: transparent;
+  color: #212529;
+  font-size: 0.8rem;
+  border-radius: 4px;
+}
+
+.btn-customize-order:hover,
+.btn-customize-order:focus,
+.btn-customize-order:active {
+  background-color: transparent !important;
+  color: #212529 !important;
+  border-color: #212529 !important;
+  box-shadow: none !important;
+}
+

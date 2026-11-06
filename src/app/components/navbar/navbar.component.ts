@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { User } from '../../models/user';
 import { CartService } from '../../services/cart.service';
 import { LoginService } from '../../services/login.service';
+import { SharedService } from '../../shared/services/shared.service';
 
 @Component({
   selector: 'app-navbar',
@@ -41,6 +42,7 @@ export class NavbarComponent implements OnInit {
   constructor(
     private cartService: CartService,
     private loginService: LoginService,
+    private sharedService: SharedService,
     private router: Router,
     private eRef: ElementRef
   ) {}
@@ -200,6 +202,7 @@ export class NavbarComponent implements OnInit {
   logout(): void {
     this.isDropdownOpen = false;
     this.loginService.logout();
+    this.sharedService.setLoggedIn(false);
     this.router.navigate(['/']);
   }
 }

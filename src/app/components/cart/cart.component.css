@@ -96,3 +96,21 @@
   cursor: pointer;
 }
 
+.btn-cart-customize {
+  border: 1px solid #ced4da;
+  background-color: #ffffff;
+  color: #333333;
+  border-radius: 4px;
+  line-height: 1.5;
+  transition: none;
+}
+
+.btn-cart-customize:hover,
+.btn-cart-customize:focus,
+.btn-cart-customize:active {
+  background-color: #f1f3f5 !important;
+  border-color: #adb5bd !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+

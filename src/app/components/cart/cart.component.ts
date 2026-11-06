@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CartItem } from '../../models/cart-item';
 import { CartService } from '../../services/cart.service';
+import { SharedService } from '../../shared/services/shared.service';
 
 @Component({
   selector: 'app-cart',
@@ -16,6 +17,7 @@ export class CartComponent implements OnInit {
 
   constructor(
     private cartService: CartService,
+    private sharedService: SharedService,
     private router: Router
   ) {}
 
@@ -35,11 +37,13 @@ export class CartComponent implements OnInit {
 
   removeItem(id: string | number): void {
     this.cartService.removeItem(id);
+    this.sharedService.ShowAlertMessage('Item removed from cart');
   }
 
   clearCart(): void {
     this.cartService.clearCart();
     this.paymentSuccess = false;
+    this.sharedService.ShowAlertMessage('Cart cleared!');
   }
 
   customizeCartPizza(item: CartItem): void {
@@ -59,7 +63,7 @@ export class CartComponent implements OnInit {
     return this.cartItems.filter(i => !i.isCustom);
   }
 
-  getAllCustomIngredients(): { tname: string; price: number; pizzaName?: string }[] {
+  getAllCustomIngredients(): { tname: string; price: number; unitPrice?: number; count?: number; pizzaName?: string }[] {
     return this.cartService.getAllCustomIngredients();
   }
 
@@ -79,6 +83,7 @@ export class CartComponent implements OnInit {
     if (this.cartItems.length === 0) return;
     this.cartService.clearCart();
     this.paymentSuccess = true;
+    this.sharedService.ShowSuccessMessage('Order placed successfully! 🍕🎉');
   }
 
   toggleIngredients(): void {

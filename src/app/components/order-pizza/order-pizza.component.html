@@ -1,16 +1,5 @@
-<app-navbar></app-navbar>
-
 <div class="order-pizza-page bg-light min-vh-100 py-4">
   <div class="container">
-
-    <!-- Toast / Alert notification when added to cart -->
-    <div *ngIf="alertMessage" 
-         class="alert alert-dismissible fade show text-center py-2 px-4 shadow-sm position-fixed top-0 start-50 translate-middle-x mt-5 z-3" 
-         [ngClass]="alertType === 'warning' ? 'alert-warning' : 'alert-success'"
-         role="alert">
-      <i class="bi me-2" [ngClass]="alertType === 'warning' ? 'bi-exclamation-triangle-fill' : 'bi-check-circle-fill'"></i>
-      <strong>{{ alertMessage }}</strong>
-    </div>
 
     <!-- Pizza Cards Grid (Matches Document UI) -->
     <div class="row g-4 mb-5">
@@ -61,17 +50,15 @@
               <div class="w-100 d-flex flex-column gap-1">
                 <button 
                   class="btn btn-warning add-cart-btn fw-bold w-100 py-1 text-dark" 
-                  [disabled]="isPizzaInCart(pizza.id)"
+                  [disabled]="isTemporarilyAdded(pizza.id)"
                   (click)="addToCart(pizza)">
-                  <i *ngIf="isPizzaInCart(pizza.id)" class="bi bi-check2 me-1"></i>
-                  {{ isPizzaInCart(pizza.id) ? 'Added' : 'Add to Cart' }}
+                  <i *ngIf="isTemporarilyAdded(pizza.id)" class="bi bi-check2 me-1"></i>
+                  {{ isTemporarilyAdded(pizza.id) ? 'Added' : 'Add to Cart' }}
                 </button>
                 <button 
                   type="button" 
-                  class="btn btn-outline-dark btn-sm fw-semibold w-100 py-1" 
-                  style="font-size: 0.8rem;"
-                  (click)="customizePizza(pizza)"
-                  title="Customize pizza ingredients">
+                  class="btn btn-customize-order btn-sm fw-semibold w-100 py-1" 
+                  (click)="customizePizza(pizza)">
                   <i class="bi bi-sliders me-1"></i> Customize
                 </button>
               </div>
@@ -83,10 +70,4 @@
     </div>
 
   </div>
-
-  <!-- Footer -->
-  <footer class="footer text-center py-4 border-top bg-white">
-    <p class="mb-0 text-warning small fw-semibold">Copyrights &copy; 2017 Pizzeria . All rights reserved</p>
-  </footer>
 </div>
-

@@ -28,6 +28,8 @@ export class CartService {
     if (saved) {
       try {
         this.cartItems = JSON.parse(saved);
+        this.consolidateCart();
+        localStorage.setItem(this.storageKey, JSON.stringify(this.cartItems));
       } catch {
         this.cartItems = [];
       }
@@ -37,6 +39,32 @@ export class CartService {
     this.syncSubjects();
   }
 
+  private consolidateCart(): void {
+    const consolidated: CartItem[] = [];
+    for (const item of this.cartItems) {
+      if (item.isCustom) {
+        const existing = consolidated.find(i => i.isCustom && i.name === item.name);
+        if (existing) {
+          existing.quantity = (existing.quantity || 1) + (item.quantity || 1);
+        } else {
+          consolidated.push({ ...item });
+        }
+      } else {
+        const existing = consolidated.find(i =>
+          !i.isCustom &&
+          i.name === item.name &&
+          this.areIngredientsEqual(i.customIngredients, item.customIngredients)
+        );
+        if (existing) {
+          existing.quantity = (existing.quantity || 1) + (item.quantity || 1);
+        } else {
+          consolidated.push({ ...item });
+        }
+      }
+    }
+    this.cartItems = consolidated;
+  }
+
   saveCart(): void {
     localStorage.setItem(this.storageKey, JSON.stringify(this.cartItems));
     this.syncSubjects();
@@ -44,8 +72,12 @@ export class CartService {
 
   private syncSubjects(): void {
     this.cartItemsSubject.next([...this.cartItems]);
-    const pizzaCount = this.cartItems.filter(i => !i.isCustom).length;
-    const totalCount = pizzaCount > 0 ? pizzaCount : this.cartItems.length;
+    const pizzaCount = this.cartItems
+      .filter(i => !i.isCustom)
+      .reduce((sum, item) => sum + (item.quantity || 1), 0);
+    const totalCount = pizzaCount > 0 
+      ? pizzaCount 
+      : this.cartItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
     this.cartCountSubject.next(totalCount);
   }
 
@@ -89,22 +121,59 @@ export class CartService {
     sessionStorage.removeItem('customizing_pizza');
   }
 
+  private areIngredientsEqual(
+    ings1?: SelectedIngredient[],
+    ings2?: SelectedIngredient[]
+  ): boolean {
+    const arr1 = ings1 || [];
+    const arr2 = ings2 || [];
+    if (arr1.length !== arr2.length) {
+      return false;
+    }
+    const ids1 = arr1.map(i => String(i.id != null ? i.id : i.tname)).sort();
+    const ids2 = arr2.map(i => String(i.id != null ? i.id : i.tname)).sort();
+    return ids1.every((val, index) => val === ids2[index]);
+  }
+
   addOrUpdateCustomizedPizza(pizza: any, customIngredients: SelectedIngredient[]): void {
     if (pizza.cartItemId) {
       const existing = this.cartItems.find(i => i.id === pizza.cartItemId);
       if (existing) {
-        existing.customIngredients = customIngredients;
+        // If modified to match another existing item in cart, merge into that item
+        const duplicateMatch = this.cartItems.find(i =>
+          i.id !== pizza.cartItemId &&
+          !i.isCustom &&
+          i.name === existing.name &&
+          this.areIngredientsEqual(i.customIngredients, customIngredients)
+        );
+
+        if (duplicateMatch) {
+          duplicateMatch.quantity = (duplicateMatch.quantity || 1) + (existing.quantity || 1);
+          this.cartItems = this.cartItems.filter(i => i.id !== existing.id);
+        } else {
+          existing.customIngredients = customIngredients;
+        }
         this.saveCart();
         return;
       }
     }
 
-    const existingIndex = this.cartItems.findIndex(i => i.id === pizza.id);
-    if (existingIndex > -1) {
-      this.cartItems[existingIndex].customIngredients = customIngredients;
+    // When customizing from Order Pizza:
+    // Check if an item with the same pizza name and exact same custom ingredients already exists
+    const matchingItem = this.cartItems.find(i =>
+      !i.isCustom &&
+      i.name === pizza.name &&
+      this.areIngredientsEqual(i.customIngredients, customIngredients)
+    );
+
+    if (matchingItem) {
+      // Increment existing item count if same pizza & same ingredients
+      matchingItem.quantity = (matchingItem.quantity || 1) + 1;
     } else {
+      // Create new separate item if different ingredients
+      const uniqueId = `${pizza.id}-custom-${Date.now()}`;
       this.cartItems.push({
-        id: pizza.id,
+        id: uniqueId,
         name: pizza.name,
         price: Number(pizza.price),
         quantity: 1,
@@ -119,17 +188,29 @@ export class CartService {
   }
 
   addToCart(item: CartItem): void {
-    const existingIndex = this.cartItems.findIndex(i => i.id === item.id);
-    if (existingIndex > -1) {
-      if (item.isCustom) {
-        this.cartItems[existingIndex].quantity += item.quantity || 1;
+    if (item.isCustom) {
+      const existing = this.cartItems.find(i => i.id === item.id);
+      if (existing) {
+        existing.quantity = (existing.quantity || 1) + (item.quantity || 1);
+      } else {
+        this.cartItems.push({ ...item, quantity: item.quantity || 1 });
       }
-      // If a standard pizza is already in the cart, do not double add
     } else {
-      this.cartItems.push({
-        ...item,
-        quantity: item.quantity || 1
-      });
+      // Standard pizza without custom ingredients: if already in cart, increment quantity
+      const existing = this.cartItems.find(i =>
+        !i.isCustom &&
+        (i.id === item.id || i.name === item.name) &&
+        (!i.customIngredients || i.customIngredients.length === 0)
+      );
+
+      if (existing) {
+        existing.quantity = (existing.quantity || 1) + (item.quantity || 1);
+      } else {
+        this.cartItems.push({
+          ...item,
+          quantity: item.quantity || 1
+        });
+      }
     }
     this.saveCart();
   }
@@ -175,25 +256,60 @@ export class CartService {
     return total;
   }
 
-  getAllCustomIngredients(): { tname: string; price: number; pizzaName?: string }[] {
-    const list: { tname: string; price: number; pizzaName?: string }[] = [];
+  getAllCustomIngredients(): { tname: string; price: number; unitPrice: number; count: number; pizzaName?: string }[] {
+    const map = new Map<string, { tname: string; price: number; unitPrice: number; count: number; pizzaNames: Set<string> }>();
+
     for (const item of this.cartItems) {
+      const qty = item.quantity || 1;
       if (item.customIngredients && item.customIngredients.length > 0) {
         for (const ing of item.customIngredients) {
-          list.push({
-            tname: ing.tname,
-            price: Number(ing.price),
-            pizzaName: item.name
-          });
+          const key = ing.tname;
+          const unitPrice = Number(ing.price);
+          const lineCost = unitPrice * qty;
+          const existing = map.get(key);
+          if (existing) {
+            existing.count += qty;
+            existing.price += lineCost;
+            if (item.name) existing.pizzaNames.add(item.name);
+          } else {
+            const pizzaNames = new Set<string>();
+            if (item.name) pizzaNames.add(item.name);
+            map.set(key, {
+              tname: ing.tname,
+              price: lineCost,
+              unitPrice: unitPrice,
+              count: qty,
+              pizzaNames
+            });
+          }
         }
       } else if (item.isCustom) {
-        list.push({
-          tname: item.name,
-          price: Number(item.price)
-        });
+        const key = item.name;
+        const unitPrice = Number(item.price);
+        const lineCost = unitPrice * qty;
+        const existing = map.get(key);
+        if (existing) {
+          existing.count += qty;
+          existing.price += lineCost;
+        } else {
+          map.set(key, {
+            tname: item.name,
+            price: lineCost,
+            unitPrice: unitPrice,
+            count: qty,
+            pizzaNames: new Set<string>()
+          });
+        }
       }
     }
-    return list;
+
+    return Array.from(map.values()).map(entry => ({
+      tname: entry.tname,
+      price: entry.price,
+      unitPrice: entry.unitPrice,
+      count: entry.count,
+      pizzaName: Array.from(entry.pizzaNames).join(', ')
+    }));
   }
 
   getTotal(): number {

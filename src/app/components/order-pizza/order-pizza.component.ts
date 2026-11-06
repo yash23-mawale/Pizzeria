@@ -4,6 +4,7 @@ import { Pizza } from '../../models/pizza';
 import { CartItem } from '../../models/cart-item';
 import { PizzaService } from '../../services/pizza.service';
 import { CartService } from '../../services/cart.service';
+import { SharedService } from '../../shared/services/shared.service';
 
 @Component({
   selector: 'app-order-pizza',
@@ -14,12 +15,12 @@ export class OrderPizzaComponent implements OnInit {
 
   pizzas: Pizza[] = [];
   cartItems: CartItem[] = [];
-  alertMessage: string = '';
-  alertType: 'success' | 'warning' = 'success';
+  addedPizzaIds: Set<string | number> = new Set();
 
   constructor(
     private pizzaService: PizzaService,
     private cartService: CartService,
+    private sharedService: SharedService,
     private router: Router
   ) {}
 
@@ -37,21 +38,16 @@ export class OrderPizzaComponent implements OnInit {
     return this.cartItems.some(item => item.id === pizzaId);
   }
 
+  isTemporarilyAdded(pizzaId: string | number): boolean {
+    return this.addedPizzaIds.has(pizzaId);
+  }
+
   customizePizza(pizza: Pizza): void {
     this.cartService.setCustomizingPizza(pizza);
     this.router.navigate(['/build-pizza']);
   }
 
   addToCart(pizza: Pizza): void {
-    if (this.isPizzaInCart(pizza.id)) {
-      this.alertMessage = `${pizza.name} is already in the cart!`;
-      this.alertType = 'warning';
-      setTimeout(() => {
-        this.alertMessage = '';
-      }, 2500);
-      return;
-    }
-
     this.cartService.addToCart({
       id: pizza.id,
       name: pizza.name,
@@ -63,11 +59,13 @@ export class OrderPizzaComponent implements OnInit {
       isCustom: false
     });
 
-    this.alertMessage = `${pizza.name} added to cart!`;
-    this.alertType = 'success';
+    this.sharedService.ShowSuccessMessage(`${pizza.name} added to cart!`);
+
+    // Temporarily show gray "Added" state for 2 seconds
+    this.addedPizzaIds.add(pizza.id);
     setTimeout(() => {
-      this.alertMessage = '';
-    }, 2500);
+      this.addedPizzaIds.delete(pizza.id);
+    }, 2000);
   }
 
   onImageError(event: any): void {
