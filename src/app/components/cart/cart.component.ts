@@ -14,6 +14,8 @@ export class CartComponent implements OnInit {
   cartItems: CartItem[] = [];
   showIngredientsDropdown: boolean = false;
   paymentSuccess: boolean = false;
+  isCheckingOut: boolean = false;
+  lastOrderDetails: any = null;
 
   constructor(
     private cartService: CartService,
@@ -24,6 +26,9 @@ export class CartComponent implements OnInit {
   ngOnInit(): void {
     this.cartService.cartItems$.subscribe(items => {
       this.cartItems = items;
+      if (this.cartItems.length === 0 && !this.paymentSuccess) {
+        this.isCheckingOut = false;
+      }
     });
   }
 
@@ -43,6 +48,8 @@ export class CartComponent implements OnInit {
   clearCart(): void {
     this.cartService.clearCart();
     this.paymentSuccess = false;
+    this.isCheckingOut = false;
+    this.lastOrderDetails = null;
     this.sharedService.ShowAlertMessage('Cart cleared!');
   }
 
@@ -79,11 +86,28 @@ export class CartComponent implements OnInit {
     return this.cartService.getTotal();
   }
 
-  pay(): void {
+  startCheckout(): void {
     if (this.cartItems.length === 0) return;
-    this.cartService.clearCart();
+    this.isCheckingOut = true;
+    this.paymentSuccess = false;
+  }
+
+  cancelCheckout(): void {
+    this.isCheckingOut = false;
+  }
+
+  onOrderPlaced(orderData: any): void {
+    this.lastOrderDetails = orderData;
+    this.isCheckingOut = false;
     this.paymentSuccess = true;
+    this.cartService.clearCart();
     this.sharedService.ShowSuccessMessage('Order placed successfully! 🍕🎉');
+  }
+
+  resetSuccess(): void {
+    this.paymentSuccess = false;
+    this.lastOrderDetails = null;
+    this.isCheckingOut = false;
   }
 
   toggleIngredients(): void {

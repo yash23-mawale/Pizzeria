@@ -1,0 +1,138 @@
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Router } from '@angular/router';
+import { CartItem } from '../../models/cart-item';
+import { CartService } from '../../services/cart.service';
+import { LoginService } from '../../services/login.service';
+import { SharedService } from '../../shared/services/shared.service';
+
+@Component({
+  selector: 'app-order-summary',
+  templateUrl: './order-summary.component.html',
+  styleUrls: ['./order-summary.component.css']
+})
+export class OrderSummaryComponent implements OnInit {
+
+  @Output() orderPlaced = new EventEmitter<any>();
+  @Output() backToCart = new EventEmitter<void>();
+
+  cartItems: CartItem[] = [];
+
+  // Form Fields
+  fullName: string = '';
+  phone: string = '';
+  address: string = '';
+  city: string = '';
+  state: string = '';
+  pincode: string = '';
+  paymentMethod: string = 'cod'; // 'cod' | 'upi'
+  upiId: string = '';
+
+  // Validation
+  errorMessage: string = '';
+  submitted: boolean = false;
+
+  constructor(
+    private cartService: CartService,
+    private loginService: LoginService,
+    private sharedService: SharedService,
+    private router: Router
+  ) {}
+
+  ngOnInit(): void {
+    // Populate user profile info (Readonly as instructed)
+    const currentUser = this.loginService.getCurrentUser();
+    if (currentUser) {
+      this.fullName = currentUser.name || '';
+      this.phone = currentUser.phone || '';
+    }
+
+    // Subscribe to cart items
+    this.cartService.cartItems$.subscribe(items => {
+      this.cartItems = items;
+    });
+  }
+
+  getPizzaItems(): CartItem[] {
+    return this.cartItems.filter(i => !i.isCustom);
+  }
+
+  getAllCustomIngredients(): { tname: string; price: number; unitPrice?: number; count?: number; pizzaName?: string }[] {
+    return this.cartService.getAllCustomIngredients();
+  }
+
+  getPizzaSubTotal(): number {
+    return this.cartService.getPizzaTotal();
+  }
+
+  getIngredientsSubTotal(): number {
+    return this.cartService.getIngredientsTotal();
+  }
+
+  getTotal(): number {
+    return this.cartService.getTotal();
+  }
+
+  onBackToCart(): void {
+    this.backToCart.emit();
+  }
+
+  onSubmitOrder(): void {
+    this.submitted = true;
+    this.errorMessage = '';
+
+    if (!this.address || !this.address.trim()) {
+      this.errorMessage = 'Please enter delivery address.';
+      return;
+    }
+
+    if (!this.city || !this.city.trim()) {
+      this.errorMessage = 'Please enter city.';
+      return;
+    }
+
+    if (!this.state || !this.state.trim()) {
+      this.errorMessage = 'Please enter state.';
+      return;
+    }
+
+    if (!this.pincode || !/^\d{6}$/.test(this.pincode.trim())) {
+      this.errorMessage = 'Please enter a valid 6-digit pincode.';
+      return;
+    }
+
+    if (this.paymentMethod === 'upi' && this.upiId && !this.upiId.includes('@')) {
+      this.errorMessage = 'Please enter a valid UPI ID (e.g. mobileNumber@upi).';
+      return;
+    }
+
+    if (this.cartItems.length === 0) {
+      this.errorMessage = 'Your cart is empty. Please add pizzas to place an order.';
+      return;
+    }
+
+    const orderData = {
+      orderId: 'PIZ' + Math.floor(100000 + Math.random() * 900000),
+      orderDate: new Date(),
+      items: JSON.parse(JSON.stringify(this.cartItems)),
+      pizzaSubTotal: this.getPizzaSubTotal(),
+      ingredientsSubTotal: this.getIngredientsSubTotal(),
+      total: this.getTotal(),
+      deliveryAddress: {
+        fullName: this.fullName,
+        phone: this.phone,
+        address: this.address.trim(),
+        city: this.city.trim(),
+        state: this.state.trim(),
+        pincode: this.pincode.trim()
+      },
+      paymentMethod: this.paymentMethod === 'cod' ? 'Cash On Delivery' : 'UPI',
+      upiId: this.paymentMethod === 'upi' ? this.upiId.trim() : undefined
+    };
+
+    this.orderPlaced.emit(orderData);
+  }
+
+  onImageError(event: any): void {
+    event.target.src = 'assets/images/PizzeriaLogo.png';
+  }
+}

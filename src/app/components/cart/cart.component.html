@@ -1,20 +1,173 @@
 <div class="cart-page bg-light flex-grow-1 py-4">
   <div class="container cart-container">
 
-    <!-- Payment Success Alert -->
-    <div *ngIf="paymentSuccess" class="alert alert-success alert-dismissible fade show text-center p-4 shadow-sm mb-4 rounded-3" role="alert">
-      <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
-      <h4 class="alert-heading fw-bold">Order Placed Successfully!</h4>
-      <p class="mb-3 text-secondary">
-        Thank you for your order! Your hot & fresh pizza will arrive at your doorstep in <strong>45 minutes</strong>. 🍕🎉
-      </p>
-      <a routerLink="/order-pizza" (click)="paymentSuccess = false" class="btn btn-warning fw-bold text-dark px-4 py-2 shadow-sm">
-        <i class="bi bi-arrow-repeat me-1"></i> Order More
-      </a>
+    <!-- 1. PAYMENT SUCCESS STATE (Thank You Banner + Placed Order Content Below It) -->
+    <div *ngIf="paymentSuccess" class="order-success-view">
+      
+      <!-- Thank You Alert Banner -->
+      <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 text-center bg-white mb-4">
+        <div class="success-icon-wrap mb-3">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 3.5rem;"></i>
+        </div>
+        <h3 class="fw-bold text-dark mb-2">Order Placed Successfully!</h3>
+        <p class="text-secondary fs-6 mb-3">
+          Thank you for your order! Your hot &amp; fresh pizza will arrive at your doorstep in <strong>45 minutes</strong>. 🍕🎉
+        </p>
+
+        <!-- Order Meta Badge -->
+        <div class="d-inline-flex flex-wrap justify-content-center align-items-center gap-3 bg-light px-3 py-2 rounded-pill border mx-auto mb-4">
+          <span class="small fw-semibold text-dark">
+            <i class="bi bi-receipt text-warning me-1"></i> Order ID: <strong>#{{ lastOrderDetails?.orderId }}</strong>
+          </span>
+          <span class="text-muted d-none d-sm-inline">|</span>
+          <span class="small fw-semibold text-dark">
+            <i class="bi bi-clock-history text-warning me-1"></i> Delivery: <strong>~45 mins</strong>
+          </span>
+          <span class="text-muted d-none d-sm-inline">|</span>
+          <span class="small text-secondary">
+            <i class="bi bi-calendar-event me-1"></i> {{ lastOrderDetails?.orderDate | date:'medium' }}
+          </span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex justify-content-center gap-3">
+          <a routerLink="/order-pizza" (click)="resetSuccess()" class="btn btn-warning fw-bold text-dark px-4 py-2 shadow-sm">
+            <i class="bi bi-arrow-repeat me-1"></i> Order More
+          </a>
+          <a routerLink="/home" (click)="resetSuccess()" class="btn btn-outline-dark fw-bold px-4 py-2">
+            <i class="bi bi-house me-1"></i> Back to Home
+          </a>
+        </div>
+      </div>
+
+      <!-- Placed Order Details & Delivery Confirmation (Content below thank you message) -->
+      <div *ngIf="lastOrderDetails" class="card shadow-sm border-0 rounded-4 bg-white p-4 p-md-4 mb-4">
+        <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-card-checklist text-warning me-2"></i>Order Summary &amp; Delivery Details
+          </h4>
+          <span class="badge bg-success-subtle text-success border border-success fw-bold px-3 py-1.5 rounded-pill">
+            <i class="bi bi-patch-check-fill me-1"></i> Confirmed
+          </span>
+        </div>
+
+        <div class="row g-4 align-items-start">
+          
+          <!-- Delivery Details Column -->
+          <div class="col-12 col-lg-6 border-end-lg pe-lg-4">
+            <div class="delivery-receipt p-3 rounded-3 bg-light border">
+              <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                <i class="bi bi-geo-alt-fill text-danger me-2"></i>Delivery Address
+              </h5>
+              
+              <div class="mb-2">
+                <span class="text-muted small d-block">Recipient Name</span>
+                <span class="fw-bold text-dark">{{ lastOrderDetails.deliveryAddress.fullName }}</span>
+              </div>
+
+              <div class="mb-2">
+                <span class="text-muted small d-block">Contact Phone</span>
+                <span class="fw-semibold text-dark">{{ lastOrderDetails.deliveryAddress.phone }}</span>
+              </div>
+
+              <div class="mb-2">
+                <span class="text-muted small d-block">Delivery Address</span>
+                <span class="text-dark">{{ lastOrderDetails.deliveryAddress.address }}</span>
+              </div>
+
+              <div class="mb-3">
+                <span class="text-muted small d-block">City, State - Pincode</span>
+                <span class="text-dark">
+                  {{ lastOrderDetails.deliveryAddress.city }}, {{ lastOrderDetails.deliveryAddress.state }} - <strong>{{ lastOrderDetails.deliveryAddress.pincode }}</strong>
+                </span>
+              </div>
+
+              <hr class="my-2 text-secondary opacity-25">
+
+              <div class="mt-2">
+                <span class="text-muted small d-block">Payment Method</span>
+                <span class="badge bg-dark text-white fw-semibold px-2.5 py-1">
+                  {{ lastOrderDetails.paymentMethod }}
+                </span>
+                <span *ngIf="lastOrderDetails.upiId" class="small text-secondary ms-2">
+                  (UPI: {{ lastOrderDetails.upiId }})
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Items Breakdown Column -->
+          <div class="col-12 col-lg-6 ps-lg-4">
+            <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+              <i class="bi bi-bag-check-fill text-warning me-2"></i>Items Ordered
+            </h5>
+
+            <div class="ordered-items-list mb-3">
+              <div *ngFor="let item of lastOrderDetails.items; let last = last" class="py-2" [class.border-bottom]="!last">
+                <div class="d-flex align-items-center justify-content-between gap-2">
+                  <div class="d-flex align-items-center gap-2">
+                    <img [src]="item.image" [alt]="item.name" (error)="onImageError($event)" class="rounded" style="width: 40px; height: 40px; object-fit: cover;">
+                    <div>
+                      <span class="fw-bold text-dark" style="font-size: 0.92rem;">{{ item.name }}</span>
+                      <span class="badge bg-light text-secondary border ms-1">x{{ item.quantity }}</span>
+                      <div class="text-muted small">₹{{ item.price }} each</div>
+                    </div>
+                  </div>
+                  <div class="fw-bold text-dark">
+                    ₹{{ (item.price * item.quantity).toFixed(2) }}
+                  </div>
+                </div>
+
+                <!-- Custom Ingredients -->
+                <div *ngIf="item.customIngredients && item.customIngredients.length > 0" class="ms-5 ps-1 mt-1">
+                  <span *ngFor="let ing of item.customIngredients" class="badge bg-light text-secondary border me-1 mb-1" style="font-size: 0.7rem;">
+                    + {{ ing.tname }} (₹{{ ing.price }})
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <hr class="my-3 text-secondary opacity-25">
+
+            <!-- Bill Totals -->
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
+              <span class="text-secondary fw-medium">Pizza Subtotal</span>
+              <span class="text-dark fw-semibold">₹{{ lastOrderDetails.pizzaSubTotal?.toFixed(2) }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-1 small">
+              <span class="text-secondary fw-medium">Ingredients Subtotal</span>
+              <span class="text-dark fw-semibold">₹{{ lastOrderDetails.ingredientsSubTotal?.toFixed(2) }}</span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-2 small">
+              <span class="text-secondary fw-medium">Delivery Charges</span>
+              <span class="text-success fw-bold">FREE</span>
+            </div>
+
+            <hr class="my-2 text-secondary opacity-25">
+
+            <div class="d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold text-dark">Total Amount :</h5>
+              <h4 class="mb-0 fw-bold text-dark">₹{{ lastOrderDetails.total?.toFixed(2) }}</h4>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
     </div>
 
-    <!-- Empty Cart State -->
-    <div *ngIf="cartItems.length === 0 && !paymentSuccess" class="card shadow-sm border-0 text-center p-5 rounded-3 bg-white">
+    <!-- 2. CHECKOUT VIEW: DELIVERY ADDRESS + ORDER SUMMARY COMPONENT -->
+    <div *ngIf="isCheckingOut && !paymentSuccess">
+      <app-order-summary 
+        (orderPlaced)="onOrderPlaced($event)" 
+        (backToCart)="cancelCheckout()">
+      </app-order-summary>
+    </div>
+
+    <!-- 3. EMPTY CART STATE -->
+    <div *ngIf="cartItems.length === 0 && !paymentSuccess && !isCheckingOut" class="card shadow-sm border-0 text-center p-5 rounded-4 bg-white">
       <div class="empty-cart-icon mb-3">
         <i class="bi bi-cart-x text-muted" style="font-size: 4rem;"></i>
       </div>
@@ -30,12 +183,12 @@
       </div>
     </div>
 
-    <!-- Active Cart Layout (Matches Document Image) -->
-    <div class="row g-4 align-items-start" *ngIf="cartItems.length > 0">
+    <!-- 4. ACTIVE CART VIEW (Items on Left, Bill on Right) -->
+    <div class="row g-4 align-items-start" *ngIf="cartItems.length > 0 && !isCheckingOut && !paymentSuccess">
       
       <!-- LEFT CARD: My Cart -->
       <div class="col-12 col-lg-7">
-        <div class="card shadow-sm border-0 rounded-3 overflow-hidden bg-white">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
           <div class="card-header bg-light py-3 border-bottom d-flex justify-content-between align-items-center">
             <h4 class="mb-0 fw-bold text-dark">My Cart</h4>
             <a *ngIf="getPizzaItems().length > 0" routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1 shadow-sm" style="font-size: 0.82rem;">
@@ -51,8 +204,8 @@
               <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5">Order Pizza</a>
             </div>
 
-            <!-- Items List (Natural Whole Height like Home Page) -->
-            <div *ngIf="getPizzaItems().length > 0" class="cart-items px-3 px-md-4 py-1">
+            <!-- Items List -->
+            <div *ngIf="getPizzaItems().length > 0" class="cart-items-scroll px-3 px-md-4 py-1">
               <div *ngFor="let item of getPizzaItems(); let last = last" [class.border-bottom]="!last" class="py-3">
                 <div class="row align-items-center g-2">
                   
@@ -106,7 +259,7 @@
             </div>
           </div>
 
-          <!-- Sub Total: Always visible at the bottom of the card -->
+          <!-- Sub Total -->
           <div class="card-footer bg-white border-top py-3 px-3 px-md-4 text-end">
             <h5 class="fw-bold text-dark mb-0">
               Sub Total : ₹{{ getPizzaSubTotal().toFixed(2) }}
@@ -117,7 +270,7 @@
 
       <!-- RIGHT CARD: The total amount of -->
       <div class="col-12 col-lg-5">
-        <div class="card shadow-sm border-0 rounded-3 overflow-hidden bg-white mb-3">
+        <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white mb-3">
           <div class="card-header bg-light py-3 border-bottom">
             <h5 class="mb-0 fw-bold text-dark">The total amount of</h5>
           </div>
@@ -164,10 +317,10 @@
               <h4 class="mb-0 fw-bold text-dark">₹{{ getTotal().toFixed(2) }}</h4>
             </div>
 
-            <!-- Actions: Pay & Clear -->
+            <!-- Actions: Proceed to checkout & Clear -->
             <div class="d-flex gap-2">
-              <button class="btn btn-warning flex-grow-1 fw-bold py-2 pay-btn" (click)="pay()">
-                Pay
+              <button class="btn btn-warning flex-grow-1 fw-bold py-2 pay-btn" (click)="startCheckout()">
+                Proceed to checkout
               </button>
               <button class="btn btn-dark fw-bold px-4 py-2" (click)="clearCart()">
                 Clear

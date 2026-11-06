@@ -11,6 +11,8 @@ import { NavbarComponent } from './components/navbar/navbar.component';
 import { OrderPizzaComponent } from './components/order-pizza/order-pizza.component';
 import { BuildPizzaComponent } from './components/build-pizza/build-pizza.component';
 import { CartComponent } from './components/cart/cart.component';
+import { OrderSummaryComponent } from './components/order-summary/order-summary.component';
+import { CommonModule } from '@angular/common';
 
 @NgModule({
   declarations: [
@@ -20,12 +22,14 @@ import { CartComponent } from './components/cart/cart.component';
     NavbarComponent,
     OrderPizzaComponent,
     BuildPizzaComponent,
-    CartComponent
+    CartComponent,
+    OrderSummaryComponent
   ],
   imports: [
     BrowserModule,
     AppRoutingModule,
     FormsModule,
+    CommonModule,
     HttpClientModule
   ],
   providers: [],

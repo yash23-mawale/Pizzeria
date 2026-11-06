@@ -101,3 +101,10 @@
   border-color: #adb5bd;
   color: #111111;
 }
+
+@media (min-width: 992px) {
+  .border-end-lg {
+    border-right: 1px solid #dee2e6 !important;
+  }
+}
+
