@@ -14,6 +14,10 @@ import { SharedService } from '../../shared/services/shared.service';
 export class OrderPizzaComponent implements OnInit {
 
   pizzas: Pizza[] = [];
+  filteredPizzas: Pizza[] = [];
+  searchTerm: string = '';
+  selectedType: 'all' | 'veg' | 'nonveg' = 'all';
+  sortBy: 'default' | 'price-asc' | 'price-desc' = 'default';
   cartItems: CartItem[] = [];
   addedPizzaIds: Set<string | number> = new Set();
 
@@ -27,11 +31,51 @@ export class OrderPizzaComponent implements OnInit {
   ngOnInit(): void {
     this.pizzaService.getPizzas().subscribe(data => {
       this.pizzas = data;
+      this.applyFilters();
     });
 
     this.cartService.cartItems$.subscribe(items => {
       this.cartItems = items;
     });
+  }
+
+  applyFilters(): void {
+    let result = [...this.pizzas];
+
+    // Filter by dietary type (veg / nonveg)
+    if (this.selectedType !== 'all') {
+      result = result.filter(p => p.type?.toLowerCase() === this.selectedType);
+    }
+
+    // Filter by search query (name and description only)
+    if (this.searchTerm && this.searchTerm.trim() !== '') {
+      const term = this.searchTerm.toLowerCase().trim();
+      result = result.filter(p =>
+        p.name.toLowerCase().includes(term) ||
+        (p.description && p.description.toLowerCase().includes(term))
+      );
+    }
+
+    // Sort by price
+    if (this.sortBy === 'price-asc') {
+      result.sort((a, b) => Number(a.price) - Number(b.price));
+    } else if (this.sortBy === 'price-desc') {
+      result.sort((a, b) => Number(b.price) - Number(a.price));
+    }
+
+    this.filteredPizzas = result;
+  }
+
+  setTypeFilter(type: 'all' | 'veg' | 'nonveg'): void {
+    this.selectedType = type;
+    this.applyFilters();
+  }
+
+  resetFilters(): void {
+    this.searchTerm = '';
+    this.selectedType = 'all';
+    this.sortBy = 'default';
+    this.applyFilters();
   }
 
   isPizzaInCart(pizzaId: string | number): boolean {
@@ -61,7 +105,6 @@ export class OrderPizzaComponent implements OnInit {
 
     this.sharedService.ShowSuccessMessage(`${pizza.name} added to cart!`);
 
-    // Temporarily show gray "Added" state for 2 seconds
     this.addedPizzaIds.add(pizza.id);
     setTimeout(() => {
       this.addedPizzaIds.delete(pizza.id);

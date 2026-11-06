@@ -1,49 +1,9 @@
-:host {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  height: 100%;
-  width: 100%;
-}
-
-.build-pizza-page {
-  min-height: 0;
-}
-
 .build-container {
   max-width: 820px;
-  min-height: 0;
 }
 
 .table-card {
-  flex: 1 1 auto;
-  min-height: 150px;
-}
-
-.ingredients-table-container {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-
-.ingredients-table-container::-webkit-scrollbar {
-  width: 6px;
-}
-
-.ingredients-table-container::-webkit-scrollbar-thumb {
-  background: #ced4da;
-  border-radius: 4px;
-}
-
-.sticky-table-header th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  background-color: #212529 !important;
-  color: #ffffff !important;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+  border: 1px solid #e9ecef;
 }
 
 .ingredient-img {

@@ -1,3 +1,24 @@
+.browse-card {
+  border: 1px solid #e9ecef;
+}
+
+.search-input,
+.sort-select,
+.filter-pill,
+.browse-card .input-group-text,
+.browse-card .btn {
+  height: 42px;
+  font-size: 0.95rem;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
 .pizza-card {
   border-radius: 8px;
   border-color: #e0e0e0 !important;
@@ -11,7 +32,7 @@
 }
 
 .pizza-title {
-  font-size: 1.15rem;
+  font-size: 1.05rem;
 }
 
 /* Veg / Non-Veg Standard Food Symbol */
@@ -48,22 +69,22 @@
 }
 
 .pizza-price {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
 }
 
 .pizza-desc {
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-
-.extra-info {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   line-height: 1.35;
 }
 
+.extra-info {
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
 .pizza-img-wrap {
-  width: 110px;
-  height: 110px;
+  width: 95px;
+  height: 95px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -118,4 +139,3 @@
   border-color: #212529 !important;
   box-shadow: none !important;
 }
-

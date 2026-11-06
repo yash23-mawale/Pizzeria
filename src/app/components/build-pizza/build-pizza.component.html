@@ -1,55 +1,55 @@
-<div class="build-pizza-page bg-light flex-grow-1 py-2 py-md-3">
+<div class="build-pizza-page bg-light flex-grow-1 py-4">
   <div class="container build-container">
 
     <!-- Selected Pizza Info (Visible only when a pizza is chosen) -->
-    <div *ngIf="selectedPizza" class="card shadow-sm border-0 rounded-3 p-2 px-3 mb-2 bg-white">
-      <div class="row align-items-center g-2 g-md-3">
+    <div *ngIf="selectedPizza" class="card shadow-sm border-0 rounded-3 p-3 mb-3 bg-white">
+      <div class="row align-items-center g-3">
         <div class="col-auto text-center">
           <img [src]="selectedPizza.image" [alt]="selectedPizza.name" (error)="onImageError($event)" class="rounded shadow-sm" style="width: 50px; height: 50px; object-fit: cover;">
         </div>
         <div class="col">
-          <div class="d-flex align-items-center gap-2 mb-0.5">
+          <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
             <span class="diet-icon" [ngClass]="selectedPizza.type === 'veg' ? 'veg' : 'nonveg'">
               <span class="dot"></span>
             </span>
-            <h6 class="fw-bold mb-0 text-dark" style="font-size: 0.95rem;">{{ selectedPizza.name }}</h6>
-            <span class="badge bg-warning text-dark fw-bold ms-1" style="font-size: 0.72rem;">Customizing</span>
+            <h6 class="fw-bold mb-0 text-dark" style="font-size: 1rem;">{{ selectedPizza.name }}</h6>
+            <span class="badge bg-warning text-dark fw-bold ms-1" style="font-size: 0.75rem;">Customizing</span>
+            <span class="text-secondary small ms-auto" style="font-size: 0.85rem;">
+              Base Pizza Price: <strong class="text-dark">₹{{ selectedPizza.price }}.00</strong>
+            </span>
           </div>
-          <p class="text-secondary small mb-0" style="font-size: 0.8rem;">
-            Base Pizza Price: <strong class="text-dark">₹{{ selectedPizza.price }}.00</strong>
-          </p>
         </div>
       </div>
     </div>
 
-    <!-- Default state: when no pizza is selected for customization (Compact horizontal banner) -->
-    <div *ngIf="!selectedPizza" class="card shadow-sm border-0 rounded-3 p-2 px-3 mb-2 bg-white">
+    <!-- Default state: when no pizza is selected for customization -->
+    <div *ngIf="!selectedPizza" class="card shadow-sm border-0 rounded-3 p-3 mb-3 bg-white">
       <div class="d-flex align-items-center justify-content-between gap-3">
         <div class="d-flex align-items-center gap-2 text-start">
           <i class="bi bi-info-circle-fill text-warning fs-4 flex-shrink-0"></i>
           <div>
-            <h6 class="fw-bold text-dark mb-0" style="font-size: 0.9rem;">Please select a pizza for customization</h6>
-            <span class="text-muted small" style="font-size: 0.78rem;">Choose a pizza from Order Pizza or Cart to customize ingredients.</span>
+            <h6 class="fw-bold text-dark mb-0" style="font-size: 0.95rem;">Please select a pizza for customization</h6>
+            <span class="text-muted small" style="font-size: 0.82rem;">Choose a pizza from Order Pizza or Cart to customize ingredients.</span>
           </div>
         </div>
-        <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1 shadow-sm flex-shrink-0 text-nowrap" style="font-size: 0.8rem;">
+        <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5 shadow-sm flex-shrink-0 text-nowrap" style="font-size: 0.85rem;">
           <i class="bi bi-pizza me-1"></i> Order Pizza
         </a>
       </div>
     </div>
 
     <!-- Header & Intro -->
-    <div class="text-center mb-2">
-      <p class="text-secondary small mx-auto mb-0" style="max-width: 850px; font-size: 0.82rem;">
+    <div class="text-center mb-3">
+      <p class="text-secondary small mx-auto mb-0" style="max-width: 850px; font-size: 0.88rem;">
         Pizzeria now gives you options to build your own pizza. Customize your pizza by choosing ingredients from the list given below.
       </p>
     </div>
 
-    <!-- Ingredients Table Card (Expands to available screen height) -->
-    <div class="card shadow-sm border-0 rounded-3 mb-2 overflow-hidden bg-white">
-      <div class="table-responsive ingredients-table-container">
+    <!-- Ingredients Table Card (Natural Whole Height like Home Page) -->
+    <div class="card table-card shadow-sm border-0 rounded-3 mb-4 overflow-hidden bg-white">
+      <div class="table-responsive">
         <table class="table table-hover align-middle mb-0 text-center">
-          <thead class="table-dark sticky-table-header">
+          <thead class="table-dark">
             <tr>
               <th scope="col" style="width: 80px;">Image</th>
               <th scope="col" class="text-start">Ingredient</th>
@@ -88,19 +88,19 @@
     </div>
 
     <!-- Dynamic Pricing Card & Action Button -->
-    <div class="card shadow-sm border-0 rounded-3 p-2 px-3 bg-white">
-      <div class="row align-items-center g-2">
+    <div class="card shadow-sm border-0 rounded-3 p-3 px-4 bg-white mb-4">
+      <div class="row align-items-center g-3">
         <div class="col-12 col-md-7">
-          <h5 class="fw-bold text-dark mb-0">Total Cost: ₹{{ totalPrice }}.00</h5>
-          <p class="text-muted small mb-0" style="font-size: 0.8rem;" *ngIf="selectedPizza">
+          <h4 class="fw-bold text-dark mb-1">Total Cost: ₹{{ totalPrice }}.00</h4>
+          <p class="text-muted small mb-0" style="font-size: 0.85rem;" *ngIf="selectedPizza">
             Base Pizza (₹{{ selectedPizza.price }}.00) + {{ getSelectedIngredients().length }} Extra Ingredients (₹{{ ingredientsCost }}.00)
           </p>
-          <p class="text-muted small mb-0" style="font-size: 0.8rem;" *ngIf="!selectedPizza">
+          <p class="text-muted small mb-0" style="font-size: 0.85rem;" *ngIf="!selectedPizza">
             Select a pizza first to enable customization
           </p>
         </div>
         <div class="col-12 col-md-5 text-md-end">
-          <button class="btn btn-warning build-btn fw-bold px-4 py-1.5" [disabled]="!selectedPizza" (click)="buildPizza()">
+          <button class="btn btn-warning build-btn fw-bold px-4 py-2" [disabled]="!selectedPizza" (click)="buildPizza()">
             <i class="bi bi-plus-circle me-1"></i> Build Ur Pizza
           </button>
         </div>

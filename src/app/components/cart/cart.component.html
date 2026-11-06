@@ -1,4 +1,4 @@
-<div class="cart-page bg-light flex-grow-1 py-3">
+<div class="cart-page bg-light flex-grow-1 py-4">
   <div class="container cart-container">
 
     <!-- Payment Success Alert -->
@@ -51,8 +51,8 @@
               <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5">Order Pizza</a>
             </div>
 
-            <!-- Items List with available height scrolling -->
-            <div *ngIf="getPizzaItems().length > 0" class="cart-items-scroll px-3 px-md-4 py-1">
+            <!-- Items List (Natural Whole Height like Home Page) -->
+            <div *ngIf="getPizzaItems().length > 0" class="cart-items px-3 px-md-4 py-1">
               <div *ngFor="let item of getPizzaItems(); let last = last" [class.border-bottom]="!last" class="py-3">
                 <div class="row align-items-center g-2">
                   

@@ -1,71 +1,151 @@
 <div class="order-pizza-page bg-light flex-grow-1 py-4">
   <div class="container">
 
-    <!-- Pizza Cards Grid (Matches Document UI) -->
-    <div class="row g-4 mb-3">
-      <div class="col-12 col-lg-6" *ngFor="let pizza of pizzas">
-        <div class="card pizza-card h-100 border p-3 bg-white">
-          <div class="row g-2 align-items-center">
-            
-            <!-- Left & Middle: Info, Veg/Nonveg, Price, Details -->
-            <div class="col-8 d-flex flex-column justify-content-between h-100 pe-2">
-              <div>
-                <!-- Title & Veg/Nonveg Tag -->
-                <div class="d-flex align-items-start justify-content-between mb-1">
-                  <h5 class="pizza-title fw-bold mb-0 text-dark">{{ pizza.name }}</h5>
-                </div>
-
-                <div class="d-flex align-items-center gap-2 mb-2">
-                  <!-- Veg / NonVeg Symbol -->
-                  <span class="diet-icon" [ngClass]="pizza.type === 'veg' ? 'veg' : 'nonveg'" [title]="pizza.type">
-                    <span class="dot"></span>
-                  </span>
-                  <span class="pizza-price fw-bold text-dark">₹{{ pizza.price }}.00</span>
-                </div>
-
-                <!-- Description -->
-                <p class="pizza-desc text-secondary small mb-2">
-                  {{ pizza.description }}
-                </p>
-
-                <!-- Ingredients -->
-                <div class="extra-info small text-muted mb-1">
-                  <span class="fw-semibold text-dark">Ingredients : </span>
-                  <span>{{ pizza.ingredients.join(', ') }}</span>
-                </div>
-
-                <!-- Toppings -->
-                <div class="extra-info small text-muted">
-                  <span class="fw-semibold text-dark">Toppings : </span>
-                  <span>{{ pizza.topping.join(', ') }}</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Pizza Image, Add to Cart & Customize Buttons -->
-            <div class="col-4 text-center d-flex flex-column align-items-center justify-content-center">
-              <div class="pizza-img-wrap mb-2">
-                <img [src]="pizza.image" [alt]="pizza.name" (error)="onImageError($event)" class="pizza-img img-fluid rounded">
-              </div>
-              <div class="w-100 d-flex flex-column gap-1">
-                <button 
-                  class="btn btn-warning add-cart-btn fw-bold w-100 py-1 text-dark" 
-                  [disabled]="isTemporarilyAdded(pizza.id)"
-                  (click)="addToCart(pizza)">
-                  <i *ngIf="isTemporarilyAdded(pizza.id)" class="bi bi-check2 me-1"></i>
-                  {{ isTemporarilyAdded(pizza.id) ? 'Added' : 'Add to Cart' }}
-                </button>
-                <button 
-                  type="button" 
-                  class="btn btn-customize-order btn-sm fw-semibold w-100 py-1" 
-                  (click)="customizePizza(pizza)">
-                  <i class="bi bi-sliders me-1"></i> Customize
-                </button>
-              </div>
-            </div>
-
+    <!-- Header & Browsing Toolbar -->
+    <div class="card shadow-sm border-0 rounded-3 p-3 mb-4 bg-white browse-card">
+      <div class="row align-items-center g-3">
+        
+        <!-- Search Input: Search by Name, Description -->
+        <div class="col-12 col-md-5">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-end-0 text-muted">
+              <i class="bi bi-search"></i>
+            </span>
+            <input 
+              type="text" 
+              class="form-control border-start-0 ps-1 search-input" 
+              placeholder="Search pizza by name, description..." 
+              [(ngModel)]="searchTerm" 
+              (input)="applyFilters()">
+            <button 
+              *ngIf="searchTerm" 
+              type="button" 
+              class="btn bg-white border border-start-0 text-muted" 
+              (click)="searchTerm = ''; applyFilters()" 
+              title="Clear search">
+              <i class="bi bi-x-lg"></i>
+            </button>
           </div>
         </div>
+
+        <!-- Filter Pills: All, Veg, Non-Veg with increased height & Bootstrap styling -->
+        <div class="col-12 col-md-4 d-flex align-items-center gap-2">
+          <button 
+            type="button" 
+            class="btn filter-pill rounded-pill px-3.5 fw-semibold" 
+            [ngClass]="selectedType === 'all' ? 'btn-dark' : 'btn-outline-secondary'" 
+            (click)="setTypeFilter('all')">
+            All
+          </button>
+          <button 
+            type="button" 
+            class="btn filter-pill rounded-pill px-3.5 fw-semibold d-inline-flex align-items-center gap-2" 
+            [ngClass]="selectedType === 'veg' ? 'btn-dark' : 'btn-outline-secondary'" 
+            (click)="setTypeFilter('veg')">
+            <span class="diet-icon veg"><span class="dot"></span></span>
+            <span>Veg</span>
+          </button>
+          <button 
+            type="button" 
+            class="btn filter-pill rounded-pill px-3.5 fw-semibold d-inline-flex align-items-center gap-2" 
+            [ngClass]="selectedType === 'nonveg' ? 'btn-dark' : 'btn-outline-secondary'" 
+            (click)="setTypeFilter('nonveg')">
+            <span class="diet-icon nonveg"><span class="dot"></span></span>
+            <span>Non-Veg</span>
+          </button>
+        </div>
+
+        <!-- Sort Select with increased height -->
+        <div class="col-12 col-md-3">
+          <select class="form-select sort-select" [(ngModel)]="sortBy" (change)="applyFilters()">
+            <option value="default">Sort: Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Pizza Cards Grid (Natural Whole Height like Home Page) -->
+    <div class="pizza-grid" *ngIf="filteredPizzas.length > 0">
+      <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-6" *ngFor="let pizza of filteredPizzas">
+          <div class="card pizza-card h-100 border p-3 bg-white">
+            <div class="row g-2 align-items-center">
+              
+              <!-- Left & Middle: Info, Veg/Nonveg, Price, Details -->
+              <div class="col-8 d-flex flex-column justify-content-between h-100 pe-2">
+                <div>
+                  <!-- Title & Veg/Nonveg Tag (Original Layout) -->
+                  <div class="d-flex align-items-start justify-content-between mb-1">
+                    <h5 class="pizza-title fw-bold mb-0 text-dark">{{ pizza.name }}</h5>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-2 mb-2">
+                    <!-- Veg / NonVeg Symbol -->
+                    <span class="diet-icon flex-shrink-0" [ngClass]="pizza.type === 'veg' ? 'veg' : 'nonveg'" [title]="pizza.type">
+                      <span class="dot"></span>
+                    </span>
+                    <span class="pizza-price fw-bold text-dark">₹{{ pizza.price }}.00</span>
+                  </div>
+
+                  <!-- Description -->
+                  <p class="pizza-desc text-secondary small mb-2">
+                    {{ pizza.description }}
+                  </p>
+
+                  <!-- Ingredients -->
+                  <div class="extra-info small text-muted mb-1">
+                    <span class="fw-semibold text-dark">Ingredients : </span>
+                    <span>{{ pizza.ingredients.join(', ') }}</span>
+                  </div>
+
+                  <!-- Toppings -->
+                  <div class="extra-info small text-muted">
+                    <span class="fw-semibold text-dark">Toppings : </span>
+                    <span>{{ pizza.topping.join(', ') }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Pizza Image, Add to Cart & Customize Buttons -->
+              <div class="col-4 text-center d-flex flex-column align-items-center justify-content-center">
+                <div class="pizza-img-wrap mb-2">
+                  <img [src]="pizza.image" [alt]="pizza.name" (error)="onImageError($event)" class="pizza-img img-fluid rounded">
+                </div>
+                <div class="w-100 d-flex flex-column gap-1">
+                  <button 
+                    class="btn btn-warning add-cart-btn fw-bold w-100 py-1 text-dark" 
+                    [disabled]="isTemporarilyAdded(pizza.id)"
+                    (click)="addToCart(pizza)">
+                    <i *ngIf="isTemporarilyAdded(pizza.id)" class="bi bi-check2 me-1"></i>
+                    {{ isTemporarilyAdded(pizza.id) ? 'Added' : 'Add to Cart' }}
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn btn-customize-order btn-sm fw-semibold w-100 py-1" 
+                    (click)="customizePizza(pizza)">
+                    <i class="bi bi-sliders me-1"></i> Customize
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Pizzas Found State -->
+    <div *ngIf="filteredPizzas.length === 0" class="card shadow-sm border-0 rounded-3 p-5 text-center bg-white my-3">
+      <i class="bi bi-search text-muted fs-1 mb-2"></i>
+      <h5 class="fw-bold text-dark">No pizzas found</h5>
+      <p class="text-secondary small mb-3">No pizzas match "{{ searchTerm }}". Try searching by pizza name or description.</p>
+      <div>
+        <button class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5" (click)="resetFilters()">
+          Clear Filters
+        </button>
       </div>
     </div>
 
