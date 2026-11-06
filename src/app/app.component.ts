@@ -3,6 +3,7 @@ import { Router, NavigationEnd } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { SharedService, ToastMessage } from './shared/services/shared.service';
+import { LoginService } from './services/login.service';
 
 @Component({
   selector: 'app-root',
@@ -17,6 +18,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   constructor(
     public sharedService: SharedService,
+    private loginService: LoginService,
     private router: Router
   ) {
     this.message$ = this.sharedService.message$;
@@ -34,9 +36,10 @@ export class AppComponent implements OnInit, OnDestroy {
     );
 
     this.sub.add(
-      this.sharedService.isLoggedIn$.subscribe(loggedIn => {
+      this.loginService.isLoggedIn$.subscribe(loggedIn => {
         const isLoginRoute = this.router.url === '/' || this.router.url === '' || this.router.url.startsWith('/?');
         this.isLoggedIn = loggedIn && !isLoginRoute;
+        this.sharedService.setLoggedIn(this.isLoggedIn);
       })
     );
   }
@@ -47,13 +50,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
   private updateLayoutState(url: string): void {
     const isLoginRoute = url === '/' || url === '' || url.startsWith('/?');
-    if (isLoginRoute) {
-      this.sharedService.setLoggedIn(false);
-      this.isLoggedIn = false;
-    } else {
-      this.sharedService.setLoggedIn(true);
-      this.isLoggedIn = true;
-    }
+    const userLoggedIn = this.loginService.isLoggedIn();
+    this.isLoggedIn = userLoggedIn && !isLoginRoute;
+    this.sharedService.setLoggedIn(this.isLoggedIn);
   }
 
   closeMessage(): void {

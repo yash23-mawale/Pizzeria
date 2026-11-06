@@ -18,10 +18,10 @@ export class LoginService {
   }
 
   isLoggedIn(): boolean {
-    return this.loggedInSubject.value;
+    return localStorage.getItem('currentUser') !== null;
   }
 
-  loadUsers() {
+  loadUsers(): void {
     const saved = localStorage.getItem('users');
     if (saved) {
       try {
@@ -30,11 +30,7 @@ export class LoginService {
         this.users = [];
       }
     } else {
-      // Default demo user so testing works immediately
-      this.users = [
-        { name: 'Yash Mawale', email: 'yashmawale190@gmail.com', phone: '9999999999', password: 'password123' }
-      ];
-      localStorage.setItem('users', JSON.stringify(this.users));
+      this.users = [];
     }
   }
 
@@ -76,10 +72,6 @@ export class LoginService {
       } catch {
         return null;
       }
-    }
-    // Fallback to first user in list if currentUser not set
-    if (this.users.length > 0) {
-      return this.users[0];
     }
     return null;
   }
@@ -130,7 +122,7 @@ export class LoginService {
     return { success: true, message: 'Password changed successfully!' };
   }
 
-  logout() {
+  logout(): void {
     localStorage.removeItem('currentUser');
     this.loggedInSubject.next(false);
   }

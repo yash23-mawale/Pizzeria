@@ -1,4 +1,4 @@
-<div class="cart-page bg-light min-vh-100 py-4 py-md-5">
+<div class="cart-page bg-light flex-grow-1 py-3">
   <div class="container cart-container">
 
     <!-- Payment Success Alert -->
@@ -43,72 +43,74 @@
             </a>
           </div>
 
-          <div class="card-body p-3 p-md-4">
+          <div class="card-body p-0">
             <!-- Empty pizza state if only ingredients in cart -->
-            <div *ngIf="getPizzaItems().length === 0" class="text-center py-4 text-muted">
+            <div *ngIf="getPizzaItems().length === 0" class="text-center py-4 text-muted p-3 p-md-4">
               <i class="bi bi-cart-x fs-1 text-secondary mb-2 d-block"></i>
               <p class="mb-2 fw-semibold">No pizzas in cart yet.</p>
               <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5">Order Pizza</a>
             </div>
 
-            <!-- Items List -->
-            <div *ngFor="let item of getPizzaItems(); let last = last" [class.border-bottom]="!last" class="py-3">
-              <div class="row align-items-center g-2">
-                
-                <!-- Thumb & Customize Button -->
-                <div class="col-2 col-sm-2 text-center d-flex flex-column align-items-center">
-                  <img [src]="item.image" [alt]="item.name" (error)="onImageError($event)" class="cart-item-img img-fluid rounded mb-1">
-                  <button type="button" class="btn btn-cart-customize py-0 px-1 fw-semibold w-100" style="font-size: 0.68rem;" (click)="customizeCartPizza(item)">
-                    <i class="bi bi-sliders me-1"></i>Customize
-                  </button>
-                </div>
-
-                <!-- Veg / NonVeg Tag -->
-                <div class="col-1 text-center">
-                  <span class="diet-icon" [ngClass]="item.type === 'veg' ? 'veg' : (item.type === 'nonveg' ? 'nonveg' : 'custom')" [title]="item.type">
-                    <span class="dot"></span>
-                  </span>
-                </div>
-
-                <!-- Name & Unit Price & Custom Ingredients -->
-                <div class="col-4 col-sm-4">
-                  <h6 class="mb-0 fw-bold text-dark item-name">{{ item.name }}</h6>
-                  <span class="text-muted small">₹{{ item.price }}</span>
+            <!-- Items List with available height scrolling -->
+            <div *ngIf="getPizzaItems().length > 0" class="cart-items-scroll px-3 px-md-4 py-1">
+              <div *ngFor="let item of getPizzaItems(); let last = last" [class.border-bottom]="!last" class="py-3">
+                <div class="row align-items-center g-2">
                   
-                  <!-- Added Custom Ingredients under the pizza -->
-                  <div *ngIf="item.customIngredients && item.customIngredients.length > 0" class="mt-1">
-                    <span class="badge bg-light text-secondary border me-1 mb-1" *ngFor="let ing of item.customIngredients" style="font-size: 0.72rem;">
-                      + {{ ing.tname }} (₹{{ ing.price }})
+                  <!-- Thumb & Customize Button -->
+                  <div class="col-2 col-sm-2 text-center d-flex flex-column align-items-center">
+                    <img [src]="item.image" [alt]="item.name" (error)="onImageError($event)" class="cart-item-img img-fluid rounded mb-1">
+                    <button type="button" class="btn btn-cart-customize py-0 px-1 fw-semibold w-100" style="font-size: 0.68rem;" (click)="customizeCartPizza(item)">
+                      <i class="bi bi-sliders me-1"></i>Customize
+                    </button>
+                  </div>
+
+                  <!-- Veg / NonVeg Tag -->
+                  <div class="col-1 text-center">
+                    <span class="diet-icon" [ngClass]="item.type === 'veg' ? 'veg' : (item.type === 'nonveg' ? 'nonveg' : 'custom')" [title]="item.type">
+                      <span class="dot"></span>
                     </span>
                   </div>
-                </div>
 
-                <!-- Quantity Modifier -->
-                <div class="col-3 col-sm-3 text-center">
-                  <div class="btn-group qty-group" role="group">
-                    <button type="button" class="btn btn-sm btn-secondary qty-btn" (click)="decrement(item)">-</button>
-                    <span class="qty-display px-2 py-1 fw-bold text-dark bg-light">{{ item.quantity }}</span>
-                    <button type="button" class="btn btn-sm btn-secondary qty-btn" (click)="increment(item)">+</button>
+                  <!-- Name & Unit Price & Custom Ingredients -->
+                  <div class="col-4 col-sm-4">
+                    <h6 class="mb-0 fw-bold text-dark item-name">{{ item.name }}</h6>
+                    <span class="text-muted small">₹{{ item.price }}</span>
+                    
+                    <!-- Added Custom Ingredients under the pizza -->
+                    <div *ngIf="item.customIngredients && item.customIngredients.length > 0" class="mt-1">
+                      <span class="badge bg-light text-secondary border me-1 mb-1" *ngFor="let ing of item.customIngredients" style="font-size: 0.72rem;">
+                        + {{ ing.tname }} (₹{{ ing.price }})
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                <!-- Total Item Price & Delete -->
-                <div class="col-2 col-sm-2 d-flex align-items-center justify-content-end gap-2">
-                  <span class="fw-bold text-dark item-total">₹{{ (item.price * item.quantity).toFixed(2) }}</span>
-                  <button type="button" class="btn btn-link text-danger p-0 border-0" (click)="removeItem(item.id)" title="Remove item">
-                    <i class="bi bi-trash fs-5"></i>
-                  </button>
-                </div>
+                  <!-- Quantity Modifier -->
+                  <div class="col-3 col-sm-3 text-center">
+                    <div class="btn-group qty-group" role="group">
+                      <button type="button" class="btn btn-sm btn-secondary qty-btn" (click)="decrement(item)">-</button>
+                      <span class="qty-display px-2 py-1 fw-bold text-dark bg-light">{{ item.quantity }}</span>
+                      <button type="button" class="btn btn-sm btn-secondary qty-btn" (click)="increment(item)">+</button>
+                    </div>
+                  </div>
 
+                  <!-- Total Item Price & Delete -->
+                  <div class="col-2 col-sm-2 d-flex align-items-center justify-content-end gap-2">
+                    <span class="fw-bold text-dark item-total">₹{{ (item.price * item.quantity).toFixed(2) }}</span>
+                    <button type="button" class="btn btn-link text-danger p-0 border-0" (click)="removeItem(item.id)" title="Remove item">
+                      <i class="bi bi-trash fs-5"></i>
+                    </button>
+                  </div>
+
+                </div>
               </div>
             </div>
+          </div>
 
-            <!-- Sub Total -->
-            <div class="border-top pt-3 mt-3 text-end">
-              <h5 class="fw-bold text-dark mb-0">
-                Sub Total : ₹{{ getPizzaSubTotal().toFixed(2) }}
-              </h5>
-            </div>
+          <!-- Sub Total: Always visible at the bottom of the card -->
+          <div class="card-footer bg-white border-top py-3 px-3 px-md-4 text-end">
+            <h5 class="fw-bold text-dark mb-0">
+              Sub Total : ₹{{ getPizzaSubTotal().toFixed(2) }}
+            </h5>
           </div>
         </div>
       </div>
@@ -179,4 +181,3 @@
 
   </div>
 </div>
-
