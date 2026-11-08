@@ -196,7 +196,7 @@
                 {{ getPizzaCount() }}
               </span>
             </h4>
-            <a *ngIf="getPizzaItems().length > 0" routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1 shadow-sm" style="font-size: 0.82rem;">
+            <a *ngIf="getPizzaItems().length > 0" routerLink="/order-pizza" class="btn add-pizza-btn px-3 py-1.5 shadow-sm d-inline-flex align-items-center">
               <i class="bi bi-plus-circle me-1"></i> Add Pizza
             </a>
           </div>
@@ -206,7 +206,9 @@
             <div *ngIf="getPizzaItems().length === 0" class="text-center py-4 text-muted p-3 p-md-4">
               <i class="bi bi-cart-x fs-1 text-secondary mb-2 d-block"></i>
               <p class="mb-2 fw-semibold">No pizzas in cart yet.</p>
-              <a routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1.5">Order Pizza</a>
+              <a routerLink="/order-pizza" class="btn add-pizza-btn px-3.5 py-1.5 shadow-sm">
+                <i class="bi bi-pizza me-1"></i> Order Pizza
+              </a>
             </div>
 
             <!-- Items List -->
