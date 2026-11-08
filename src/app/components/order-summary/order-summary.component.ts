@@ -1,5 +1,6 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, OnDestroy, Output, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { CartItem } from '../../models/cart-item';
 import { CartService } from '../../services/cart.service';
 import { LoginService } from '../../services/login.service';
@@ -10,7 +11,7 @@ import { SharedService } from '../../shared/services/shared.service';
   templateUrl: './order-summary.component.html',
   styleUrls: ['./order-summary.component.css']
 })
-export class OrderSummaryComponent implements OnInit {
+export class OrderSummaryComponent implements OnInit, OnDestroy {
 
   @Output() orderPlaced = new EventEmitter<any>();
   @Output() backToCart = new EventEmitter<void>();
@@ -31,6 +32,9 @@ export class OrderSummaryComponent implements OnInit {
   errorMessage: string = '';
   submitted: boolean = false;
 
+  private userSub?: Subscription;
+  private cartSub?: Subscription;
+
   constructor(
     private cartService: CartService,
     private loginService: LoginService,
@@ -39,17 +43,40 @@ export class OrderSummaryComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Populate user profile info (Readonly as instructed)
+    // 1. Initial snapshot from current user
+    this.refreshUserDetails();
+
+    // 2. Reactively listen for profile changes in real-time
+    this.userSub = this.loginService.currentUser$.subscribe(currentUser => {
+      if (currentUser) {
+        this.fullName = currentUser.name || '';
+        this.phone = currentUser.phone || '';
+      }
+    });
+
+    // 3. Subscribe to cart items
+    this.cartSub = this.cartService.cartItems$.subscribe(items => {
+      this.cartItems = items;
+    });
+  }
+
+  // Refresh if window or tab regains focus
+  @HostListener('window:focus')
+  onWindowFocus(): void {
+    this.refreshUserDetails();
+  }
+
+  private refreshUserDetails(): void {
     const currentUser = this.loginService.getCurrentUser();
     if (currentUser) {
       this.fullName = currentUser.name || '';
       this.phone = currentUser.phone || '';
     }
+  }
 
-    // Subscribe to cart items
-    this.cartService.cartItems$.subscribe(items => {
-      this.cartItems = items;
-    });
+  ngOnDestroy(): void {
+    this.userSub?.unsubscribe();
+    this.cartSub?.unsubscribe();
   }
 
   getPizzaItems(): CartItem[] {

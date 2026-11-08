@@ -52,6 +52,13 @@ export class NavbarComponent implements OnInit {
       this.cartCount = count;
     });
     this.loadUserData();
+    this.loginService.currentUser$.subscribe(user => {
+      this.currentUser = user;
+      if (user) {
+        this.editName = user.name;
+        this.editPhone = user.phone;
+      }
+    });
   }
 
   // Close dropdown on outside click anywhere on the page

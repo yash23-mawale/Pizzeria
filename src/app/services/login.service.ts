@@ -12,9 +12,24 @@ export class LoginService {
   private loggedInSubject = new BehaviorSubject<boolean>(localStorage.getItem('currentUser') !== null);
   public isLoggedIn$: Observable<boolean> = this.loggedInSubject.asObservable();
 
+  private currentUserSubject = new BehaviorSubject<User | null>(this.getCurrentUser());
+  public currentUser$: Observable<User | null> = this.currentUserSubject.asObservable();
+
   constructor() {
     this.loadUsers();
     this.loggedInSubject.next(localStorage.getItem('currentUser') !== null);
+    this.currentUserSubject.next(this.getCurrentUser());
+
+    // Listen to local storage changes across tabs or windows
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event: StorageEvent) => {
+        if (event.key === 'currentUser') {
+          const user = this.getCurrentUser();
+          this.currentUserSubject.next(user);
+          this.loggedInSubject.next(user !== null);
+        }
+      });
+    }
   }
 
   isLoggedIn(): boolean {
@@ -59,6 +74,7 @@ export class LoginService {
     if (found) {
       localStorage.setItem('currentUser', JSON.stringify(found));
       this.loggedInSubject.next(true);
+      this.currentUserSubject.next({ ...found });
       return found;
     }
     return null;
@@ -94,6 +110,7 @@ export class LoginService {
     }
 
     localStorage.setItem('currentUser', JSON.stringify(current));
+    this.currentUserSubject.next({ ...current });
     return { success: true, message: 'Profile updated successfully!' };
   }
 
@@ -125,5 +142,6 @@ export class LoginService {
   logout(): void {
     localStorage.removeItem('currentUser');
     this.loggedInSubject.next(false);
+    this.currentUserSubject.next(null);
   }
 }
