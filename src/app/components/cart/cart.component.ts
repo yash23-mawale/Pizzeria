@@ -70,6 +70,10 @@ export class CartComponent implements OnInit {
     return this.cartItems.filter(i => !i.isCustom);
   }
 
+  getPizzaCount(): number {
+    return this.getPizzaItems().reduce((sum, item) => sum + (item.quantity || 1), 0);
+  }
+
   getAllCustomIngredients(): { tname: string; price: number; unitPrice?: number; count?: number; pizzaName?: string }[] {
     return this.cartService.getAllCustomIngredients();
   }

@@ -190,7 +190,12 @@
       <div class="col-12 col-lg-7">
         <div class="card shadow-sm border-0 rounded-4 overflow-hidden bg-white">
           <div class="card-header bg-light py-3 border-bottom d-flex justify-content-between align-items-center">
-            <h4 class="mb-0 fw-bold text-dark">My Cart</h4>
+            <h4 class="mb-0 fw-bold text-dark d-flex align-items-center gap-2">
+              <span>My Cart</span>
+              <span *ngIf="getPizzaCount() > 0" class="badge bg-warning text-dark rounded-pill px-2.5 py-1" style="font-size: 0.85rem;">
+                {{ getPizzaCount() }}
+              </span>
+            </h4>
             <a *ngIf="getPizzaItems().length > 0" routerLink="/order-pizza" class="btn btn-sm btn-warning fw-bold text-dark px-3 py-1 shadow-sm" style="font-size: 0.82rem;">
               <i class="bi bi-plus-circle me-1"></i> Add Pizza
             </a>

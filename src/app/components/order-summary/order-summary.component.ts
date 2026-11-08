@@ -76,6 +76,11 @@ export class OrderSummaryComponent implements OnInit {
     this.backToCart.emit();
   }
 
+  isUpiValid(): boolean {
+    if (this.paymentMethod !== 'upi') return true;
+    return !!this.upiId && this.upiId.trim().length >= 4 && this.upiId.includes('@');
+  }
+
   onSubmitOrder(): void {
     this.submitted = true;
     this.errorMessage = '';
@@ -100,9 +105,15 @@ export class OrderSummaryComponent implements OnInit {
       return;
     }
 
-    if (this.paymentMethod === 'upi' && this.upiId && !this.upiId.includes('@')) {
-      this.errorMessage = 'Please enter a valid UPI ID (e.g. mobileNumber@upi).';
-      return;
+    if (this.paymentMethod === 'upi') {
+      if (!this.upiId || !this.upiId.trim()) {
+        this.errorMessage = 'Please enter your UPI ID.';
+        return;
+      }
+      if (!this.isUpiValid()) {
+        this.errorMessage = 'Please enter a valid UPI ID (e.g. mobileNumber@upi or username@okhdfcbank).';
+        return;
+      }
     }
 
     if (this.cartItems.length === 0) {
