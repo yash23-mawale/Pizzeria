@@ -31,7 +31,7 @@
 
         <!-- Action Buttons -->
         <div class="d-flex justify-content-center gap-3">
-          <a routerLink="/order-pizza" (click)="resetSuccess()" class="btn btn-warning fw-bold text-dark px-4 py-2 shadow-sm">
+          <a routerLink="/order-pizza" (click)="resetSuccess()" class="btn btn-pizzeria px-4 py-2 shadow-sm">
             <i class="bi bi-arrow-repeat me-1"></i> Order More
           </a>
           <a routerLink="/home" (click)="resetSuccess()" class="btn btn-outline-dark fw-bold px-4 py-2">
@@ -174,7 +174,7 @@
       <h3 class="fw-bold text-dark">Your cart is empty</h3>
       <p class="text-secondary small mb-4">Looks like you haven't added any delicious pizzas yet!</p>
       <div class="d-flex justify-content-center gap-3">
-        <a routerLink="/order-pizza" class="btn btn-warning fw-bold px-4 py-2">
+        <a routerLink="/order-pizza" class="btn btn-pizzeria px-4 py-2">
           <i class="bi bi-pizza me-1"></i> Order Pizza
         </a>
         <a routerLink="/build-pizza" class="btn btn-dark fw-bold px-4 py-2">
@@ -196,7 +196,7 @@
                 {{ getPizzaCount() }}
               </span>
             </h4>
-            <a *ngIf="getPizzaItems().length > 0" routerLink="/order-pizza" class="btn add-pizza-btn px-3 py-1.5 shadow-sm d-inline-flex align-items-center">
+            <a *ngIf="getPizzaItems().length > 0" routerLink="/order-pizza" class="btn btn-pizzeria px-3 py-1.5 shadow-sm d-inline-flex align-items-center">
               <i class="bi bi-plus-circle me-1"></i> Add Pizza
             </a>
           </div>
@@ -206,7 +206,7 @@
             <div *ngIf="getPizzaItems().length === 0" class="text-center py-4 text-muted p-3 p-md-4">
               <i class="bi bi-cart-x fs-1 text-secondary mb-2 d-block"></i>
               <p class="mb-2 fw-semibold">No pizzas in cart yet.</p>
-              <a routerLink="/order-pizza" class="btn add-pizza-btn px-3.5 py-1.5 shadow-sm">
+              <a routerLink="/order-pizza" class="btn btn-pizzeria px-3.5 py-1.5 shadow-sm">
                 <i class="bi bi-pizza me-1"></i> Order Pizza
               </a>
             </div>
@@ -326,7 +326,7 @@
 
             <!-- Actions: Proceed to checkout & Clear -->
             <div class="d-flex gap-2">
-              <button class="btn btn-warning flex-grow-1 fw-bold py-2 pay-btn" (click)="startCheckout()">
+              <button class="btn btn-pizzeria flex-grow-1 py-2" (click)="startCheckout()">
                 Proceed to checkout
               </button>
               <button class="btn btn-dark fw-bold px-4 py-2" (click)="clearCart()">

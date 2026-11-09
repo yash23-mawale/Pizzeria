@@ -35,7 +35,7 @@
             <span class="text-muted small" style="font-size: 0.85rem;">Choose a pizza from Order Pizza or Cart to customize ingredients.</span>
           </div>
         </div>
-        <a routerLink="/order-pizza" class="btn btn-warning fw-bold text-dark px-3.5 py-2 shadow-sm flex-shrink-0 text-nowrap" style="font-size: 0.88rem;">
+        <a routerLink="/order-pizza" class="btn btn-pizzeria px-3.5 py-2 shadow-sm flex-shrink-0 text-nowrap">
           <i class="bi bi-pizza me-1"></i> Select Pizza
         </a>
       </div>
@@ -103,7 +103,7 @@
           </p>
         </div>
         <div class="col-12 col-md-5 text-md-end">
-          <button class="btn btn-warning build-btn fw-bold px-4 py-2" [disabled]="!selectedPizza" (click)="buildPizza()">
+          <button class="btn btn-pizzeria px-4 py-2" [disabled]="!selectedPizza" (click)="buildPizza()">
             <i class="bi bi-plus-circle me-1"></i> Build Ur Pizza
           </button>
         </div>

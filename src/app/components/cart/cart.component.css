@@ -28,35 +28,6 @@
   font-size: 0.9rem;
 }
 
-.pay-btn {
-  background-color: #ffa500;
-  border-color: #ffa500;
-  color: #111;
-  font-size: 1.05rem;
-}
-
-.pay-btn:hover {
-  background-color: #e69500;
-  border-color: #e69500;
-}
-
-.add-pizza-btn {
-  background-color: #ffa500 !important;
-  border-color: #ffa500 !important;
-  color: #111111 !important;
-  font-weight: 700;
-  font-size: 0.88rem;
-  border-radius: 4px;
-  transition: all 0.2s ease;
-}
-
-.add-pizza-btn:hover {
-  background-color: #e69500 !important;
-  border-color: #e69500 !important;
-  color: #111111 !important;
-  transform: translateY(-1px);
-}
-
 /* Veg / Non-Veg Diet Tag */
 .diet-icon {
   width: 16px;

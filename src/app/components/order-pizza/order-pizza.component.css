@@ -98,31 +98,6 @@
   border-radius: 8px;
 }
 
-.add-cart-btn {
-  background-color: #ffa500;
-  border-color: #ffa500;
-  color: #000000 !important;
-  font-size: 0.88rem;
-  border-radius: 4px;
-  font-weight: 700;
-  transition: all 0.2s ease;
-}
-
-.add-cart-btn:hover:not(:disabled) {
-  background-color: #e69500;
-  border-color: #e69500;
-  color: #000000 !important;
-  transform: translateY(-1px);
-}
-
-.add-cart-btn:disabled {
-  background-color: #e9ecef;
-  border-color: #dee2e6;
-  color: #6c757d !important;
-  cursor: not-allowed;
-  transform: none;
-}
-
 .btn-customize-order {
   border: 1px solid #212529;
   background-color: transparent;

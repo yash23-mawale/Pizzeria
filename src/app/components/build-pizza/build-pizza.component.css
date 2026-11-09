@@ -59,26 +59,3 @@
   background-color: #dc3545;
   border-radius: 50%;
 }
-
-.build-btn {
-  background-color: #ffa500;
-  border-color: #ffa500;
-  color: #111;
-  font-size: 0.95rem;
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-
-.build-btn:hover:not(:disabled) {
-  background-color: #e69500;
-  border-color: #e69500;
-  transform: translateY(-1px);
-}
-
-.build-btn:disabled {
-  background-color: #e9ecef;
-  border-color: #dee2e6;
-  color: #6c757d !important;
-  cursor: not-allowed;
-  transform: none;
-}
