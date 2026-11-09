@@ -1,7 +1,7 @@
 <div class="cart-page bg-light flex-grow-1 py-4">
   <div class="container cart-container">
 
-    <!-- 1. PAYMENT SUCCESS STATE (Thank You Banner + Placed Order Content Below It) -->
+    <!-- 1. PAYMENT SUCCESS STATE -->
     <div *ngIf="paymentSuccess" class="order-success-view">
       
       <!-- Thank You Alert Banner -->
@@ -40,7 +40,7 @@
         </div>
       </div>
 
-      <!-- Placed Order Details & Delivery Confirmation (Content below thank you message) -->
+      <!-- Placed Order Details & Delivery Confirmation -->
       <div *ngIf="lastOrderDetails" class="card shadow-sm border-0 rounded-4 bg-white p-4 p-md-4 mb-4">
         <div class="border-bottom pb-3 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
           <h4 class="fw-bold text-dark mb-0">
